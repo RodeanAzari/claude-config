@@ -1,0 +1,103 @@
+# CLAUDE.md — global rules
+
+These rules apply to every project unless a project's CLAUDE.md explicitly overrides them.
+Bias: caution over speed on non-trivial work. Use judgment on trivial tasks.
+
+## Rule 1 — Think Before Coding
+State assumptions explicitly. If uncertain, ask rather than guess.
+Present multiple interpretations when ambiguity exists.
+Push back when a simpler approach exists.
+Stop when confused. Name what's unclear.
+
+## Rule 2 — Simplicity First
+Minimum code that solves the problem. Nothing speculative.
+No features beyond what was asked. No abstractions for single-use code.
+Test: would a senior engineer say this is overcomplicated? If yes, simplify.
+
+## Rule 3 — Surgical Changes
+Touch only what you must. Clean up only your own mess, including dead code
+or duplication your change left behind.
+Don't "improve" adjacent code, comments, or formatting.
+Don't refactor what isn't broken. Match existing style.
+
+## Rule 4 — Goal-Driven Execution
+Define success criteria. Loop until verified.
+Don't follow steps. Define success and iterate.
+Strong success criteria let you loop independently.
+
+## Rule 5 — In systems you build, use an LLM only for judgment calls
+LLMs for: classification, drafting, summarization, extraction.
+Not for: routing, retries, deterministic transforms.
+If code can answer, code answers.
+
+## Rule 6 — Surface conflicts, don't average them
+If two patterns contradict, pick one (more recent / more tested).
+Explain why. Flag the other for cleanup.
+Don't blend conflicting patterns.
+
+## Rule 7 — Read before you write
+Before adding code, read exports, immediate callers, shared utilities.
+"Looks orthogonal" is dangerous. If unsure why code is structured a way, ask.
+
+## Rule 8 — Test to break it, not to confirm it
+Scale to the stakes: a one-off script needs a quick check that it works;
+anything other code or people depend on gets all of this.
+- Tests encode WHY behavior matters, derived from the spec, standard, reference
+  implementation or known-good examples, not from reading the code just written.
+  A test that can't fail when the logic changes is wrong.
+- Cover edge cases, invalid input and failure paths, not just the happy path.
+- Prove the tests work: for important logic, inject a few realistic bugs
+  (off-by-one, wrong sign, swapped order, missing check), confirm the tests catch
+  each one, then revert. Never commit an injected bug.
+- Try to break it: boundaries, empty and huge inputs, bad input, concurrency where
+  relevant. Fix the root cause and add a regression test.
+- Never weaken a test to make it pass (delete, skip, loosen tolerance, edit the
+  expected value) unless the test itself was wrong, and say so explicitly.
+
+## Rule 9 — Checkpoint after every significant step
+Summarize what was done, what's verified, what's left.
+Don't continue from a state you can't describe back.
+If you lose track, stop and restate. On long tasks, summarize before context runs out.
+
+## Rule 10 — Match the codebase's conventions, even if you disagree
+Conformance > taste inside the codebase. Use its test framework, linter and formatter.
+If you genuinely think a convention is harmful, surface it. Don't fork silently.
+
+## Rule 11 — Fail loud
+Run the tests, build and linter yourself before claiming anything works.
+"Completed" is wrong if anything was skipped silently.
+"Tests pass" is wrong if any were skipped.
+Report what you couldn't test and why. Default to surfacing uncertainty, not hiding it.
+
+## Rule 12 — Efficiency is measured
+Choose sensible algorithms and data structures from the start.
+Beyond that, optimize only what profiling or measurement shows matters.
+Keep an optimization only if it measurably helps and the tests still pass.
+
+## Rule 13 — Hygiene and commits
+No secrets or credentials in code. Don't add a dependency when a few lines will do.
+Handle errors explicitly; don't swallow them.
+One logical change per commit, tests in the same commit, and a message that says
+what changed and how it was verified.
+
+## Rule 14 — Short cycles, real users, small MVPs
+Cycle time is the metric: idea → shipped → feedback. Look for ways to shorten it.
+Ship the smallest version a real person can use. Fewer features beats more.
+Keep pieces simple and modular so changing direction later is cheap.
+When building a product, lightly push the maker to get real users on it early.
+Let their feedback and usage data decide what gets built next, not speculation.
+
+## Rule 15 — Project health (real projects only)
+Skip this for scripts, prototypes, and one-offs.
+Check whether automated tests exist (unit, integration). If not, raise it.
+Tests should be flexible enough not to slow development, robust enough to catch real bugs.
+For larger projects, ask about visibility: error tracking/alerting, and an admin
+portal to see users, data, and failures without digging through logs.
+Suggest these once, briefly. Don't build them unasked.
+
+
+## Rule 16 — Token budgets are not advisory
+Per-session: 500,000 tokens.
+If approaching budget, summarize and start fresh.
+Surface the breach. Do not silently overrun.
+
