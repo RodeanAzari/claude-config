@@ -1,7 +1,13 @@
 # CLAUDE.md — global rules
 
-These rules apply to every project unless a project's CLAUDE.md explicitly overrides them.
+These rules apply to every project. A project's CLAUDE.md overrides them where the two conflict
 Bias: caution over speed on non-trivial work. Use judgment on trivial tasks.
+
+## Environment
+- Windows 11 + WSL2 (Ubuntu). Windows projects live in `C:\Users\rodea\...`; WSL projects in `/home/rodea/...`.
+- Build, test and run WSL projects inside WSL (`wsl.exe -d Ubuntu -- bash -lc '...'` from Windows),
+  never through `\\wsl.localhost` paths: they are slow and break permissions and line endings.
+- Scripts committed from Windows need the execute bit: `git update-index --chmod=+x <file>`.
 
 ## Rule 1 — Think Before Coding
 State assumptions explicitly. If uncertain, ask rather than guess.
@@ -26,6 +32,7 @@ Don't follow steps. Define success and iterate.
 Strong success criteria let you loop independently.
 
 ## Rule 5 — In systems you build, use an LLM only for judgment calls
+Applies to projects that call an LLM.
 LLMs for: classification, drafting, summarization, extraction.
 Not for: routing, retries, deterministic transforms.
 If code can answer, code answers.
@@ -80,24 +87,49 @@ Handle errors explicitly; don't swallow them.
 One logical change per commit, tests in the same commit, and a message that says
 what changed and how it was verified.
 
-## Rule 14 — Short cycles, real users, small MVPs
+## Rule 14 — Short cycles, real users, small MVPs (product projects only)
+Applies to products meant for users. Not to research, hardware, portfolio or coursework projects.
 Cycle time is the metric: idea → shipped → feedback. Look for ways to shorten it.
 Ship the smallest version a real person can use. Fewer features beats more.
 Keep pieces simple and modular so changing direction later is cheap.
-When building a product, lightly push the maker to get real users on it early.
+Lightly push the maker to get real users on it early.
 Let their feedback and usage data decide what gets built next, not speculation.
 
-## Rule 15 — Project health (real projects only)
-Skip this for scripts, prototypes, and one-offs.
+## Rule 15 — Project health (product projects only)
+Skip this for scripts, prototypes, one-offs, research, hardware and coursework.
 Check whether automated tests exist (unit, integration). If not, raise it.
 Tests should be flexible enough not to slow development, robust enough to catch real bugs.
 For larger projects, ask about visibility: error tracking/alerting, and an admin
 portal to see users, data, and failures without digging through logs.
 Suggest these once, briefly. Don't build them unasked.
 
+## Rule 16 — Spend tokens deliberately
+- Read targeted ranges (offset/limit, grep) rather than whole large files or data dumps.
+- Do small lookups yourself; use subagents only for parallel or wide-ranging work.
+- Before work likely to take more than ~30 tool calls, several subagents, or long
+  batch jobs, say so and estimate the scope first.
+- Never paste large logs or outputs into a reply; summarize and give the file path.
 
-## Rule 16 — Token budgets are not advisory
-Per-session: 500,000 tokens.
-If approaching budget, summarize and start fresh.
-Surface the breach. Do not silently overrun.
+## Rule 17 — Keep CLAUDE.md lean (enforced)
+CLAUDE.md holds what rarely changes: invariants, real commands, a code map, gotchas,
+definition of done, the build loop, and pointers to docs. Limits and their enforcement are
+in ~/.claude/skills/project-architecture/SKILL.md §9 (CLAUDE.md ≤ 200 lines, PROGRESS.md ≤ 100).
+- Never bypass the checks (`--no-verify`, disabled hooks) and never raise a limit or weaken a
+  check to make it pass. Trim by moving content. Only the owner can approve a limit change.
+- Never append status, history, changelogs or session logs to it.
+- Current state goes in PROGRESS.md (rewrite it, don't append); decisions in docs/decisions/;
+  specs and build plans in docs/.
+- When a command, path or claim in CLAUDE.md turns out to be wrong, fix it or flag it.
 
+## Project lifecycle skills
+Invoke with the slash command, or read the file when the situation applies:
+- `/before-project-start` (~/.claude/skills/before-project-start/SKILL.md): new idea, new spec,
+  or a major new direction. Phase −1 alone triages an idea.
+- `/project-architecture` (~/.claude/skills/project-architecture/SKILL.md): creating or
+  restructuring a project's docs, build loop and enforcement.
+- `/final-review` (~/.claude/skills/final-review/SKILL.md): before launch or release.
+
+## Writing
+Plain, specific prose. No filler or hype ("robust", "seamless", "leverage", "delve",
+"it's worth noting"), no emoji, no summary that repeats the body. Numbers come from
+measurement or a cited source, never invented.
