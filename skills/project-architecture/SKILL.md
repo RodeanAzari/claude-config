@@ -255,8 +255,8 @@ Rules:
   it goes under Open questions and is settled first.
 - **Every done-when item is checkable:** a command or an observable result, never "works
   well". A phase that implements design pages has a done-when item per page: the built
-  screen compared with its design page at phone and desktop width, with screenshots where a
-  browser tool is available, and any difference listed for the owner.
+  screen and its design page screenshotted at phone and desktop width (recipe in CLAUDE.md
+  Commands), the images compared, and any difference listed for the owner.
 - **Detail only the current phase and the next one.** Later phases stay as a few lines in
   the index and are written out when they are reached (build loop step 10), with what the
   earlier phases taught. A fully detailed phase 9 written before phase 1 exists goes stale.
@@ -339,7 +339,12 @@ a tool of a day or two, offer instead to write a one-page spec with them now.
 6. **Write `CLAUDE.md`** from the skeleton in §3: what this is, the hard rules (from the
    spec's constraints), the build loop adapted to this project, and a "Where to look" table
    listing only docs that exist. Commands, code map and gotchas stay empty until code
-   exists. Don't invent them.
+   exists. Don't invent them. One exception for projects with a user interface: put the
+   screenshot recipe under Commands now, because build sessions need it to compare screens
+   with the design: `playwright-cli open --browser=msedge <local address>`, `resize 390 844`
+   and `resize 1440 900`, `screenshot --filename=<temp path>`, `close`. Note there that it
+   refuses `file:` addresses (serve the page locally) and that `.playwright-cli/` is
+   gitignored.
 7. **Write `docs/PROGRESS.md`** from §4, with the handoff pointing at the first phase file.
    If `docs/planning-status.md` exists, check it says planning is complete (if not, stop and
    tell the owner), then move it to `docs/archive/`: PROGRESS.md is the status from here on.

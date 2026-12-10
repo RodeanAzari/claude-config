@@ -438,9 +438,51 @@ Skip this phase for anything without a user interface (a library, a script, a pi
 say so in one line. It comes before the spec because seeing the product changes what the
 owner asks for.
 
-Everything here is static HTML and CSS that opens by double-clicking the file: no build
-step, no framework, no backend, no network requests. Use realistic sample content, never
-lorem ipsum. Pages must work at phone and desktop widths and meet WCAG 2.2 AA contrast.
+Everything here is plain HTML, CSS and JavaScript that opens by double-clicking the file: no
+build step, no framework, no backend, no network requests. Use realistic sample content,
+never lorem ipsum. Pages must work at phone and desktop widths and meet WCAG 2.2 AA contrast.
+
+### Components and effects from outside sources
+The owner may point at components, blocks or effects they like, for example from 21st.dev
+or Unicorn Studio. Use them, but **recreate them in the design pages; never connect to the
+source**: no embeds, no script tags or imports from their servers, no installed packages.
+
+- Look at the real thing first: the link the owner gave, through a web fetch or a browser
+  tool, or a screenshot from the owner. If you can't see it, say so and ask for a
+  screenshot. Don't build from the name alone.
+- Rebuild it in plain HTML, CSS and JavaScript inside the design pages: the layout, the
+  motion, the interaction. Animated or WebGL effects are written by hand (CSS animation,
+  canvas or WebGL in a local script file). Match the look and behaviour; write your own
+  code. Don't paste a source's code unless its licence allows it, and say so if you do.
+- Keep the page usable without the effect: respect reduced-motion settings, and keep text
+  readable over any animated background.
+- Record each one in `docs/ui.md`: what it is, the page it is on, and the link it was
+  modelled on. The spec then decides, per component, whether the build keeps the
+  recreation or uses the original where the project's stack allows it.
+
+### Looking at the pages
+Never show the owner a page you have not looked at. Take a screenshot of every page at
+phone width (390×844) and desktop width (1440×900), read the images, and fix what is wrong
+(overflow, overlap, unreadable text, broken layout) before showing it.
+
+The owner's machines have `playwright-cli` (Windows and WSL). It refuses `file:` addresses,
+so serve the design folder on a local port while checking:
+```
+python -m http.server 8765 --bind 127.0.0.1 --directory docs/design    # background; python3 in WSL
+playwright-cli open --browser=msedge http://127.0.0.1:8765/pages/index.html
+playwright-cli resize 390 844
+playwright-cli screenshot --filename=<temp folder>/<page>-phone.png
+playwright-cli resize 1440 900
+playwright-cli screenshot --filename=<temp folder>/<page>-desktop.png
+playwright-cli goto http://127.0.0.1:8765/pages/<next page>.html
+playwright-cli close                                                    # then stop the server
+```
+- On Windows `--browser=msedge` is needed (Chrome is not installed there). In WSL, if `open`
+  fails for a missing browser, ask the owner before running `playwright-cli install-browser`.
+- Save screenshots to a temp folder, not the project. The CLI creates a `.playwright-cli/`
+  folder where it runs: add it to `.gitignore`.
+- The local server is only for checking. The pages must still open by double-click.
+- If the CLI can't be made to work, say plainly that the pages were not checked visually.
 
 ### Step 1 — Directions (always)
 1. List the screens the product needs, from the brief: one line each, with what the user
@@ -471,8 +513,8 @@ or is the direction in ui.md enough?" Do this step only on a yes.
    overwrite the owner's edits.** If a request conflicts with something the owner changed by
    hand, ask. Change shared things (a colour, a button) in `design.css` or in every page, so
    the pages stay consistent.
-5. If a browser tool is available, look at each page at phone and desktop width before
-   showing it. If not, say the pages were not checked visually.
+5. Look at every page at phone and desktop width before each round is shown ("Looking at
+   the pages" above), including after small changes to shared CSS.
 6. On approval: update `docs/ui.md` to match what the pages ended up as, and add a table to
    it listing each page file, what it is, and which screen states it shows. State there
    that `docs/design/pages/` is the approved design.
