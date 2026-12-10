@@ -341,6 +341,8 @@ a tool of a day or two, offer instead to write a one-page spec with them now.
    listing only docs that exist. Commands, code map and gotchas stay empty until code
    exists. Don't invent them.
 7. **Write `docs/PROGRESS.md`** from §4, with the handoff pointing at the first phase file.
+   If `docs/planning-status.md` exists, check it says planning is complete (if not, stop and
+   tell the owner), then move it to `docs/archive/`: PROGRESS.md is the status from here on.
 8. **Path-scoped rules** (§6) need real paths, so they usually can't be written yet. Put
    "add .claude/rules for <area> once its paths exist" in the PROGRESS handoff for each area
    that will need one (security, UI).

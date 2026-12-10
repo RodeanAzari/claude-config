@@ -75,8 +75,9 @@ function main() {
       additionalContext:
         `Context handoff (global Rule 18): this session's context is about ${k}k tokens, over the ${limitK}k limit. ` +
         'Stop at the next safe point (nothing half-edited, checks run on what changed). ' +
-        "Rewrite the project's docs/PROGRESS.md with the current position and the next step; " +
-        'if the project has no PROGRESS.md, give both in your reply instead. ' +
+        "Rewrite the project's docs/PROGRESS.md with the current position and the next step " +
+        '(during planning, before PROGRESS.md exists, update docs/planning-status.md instead); ' +
+        'if the project has neither file, give both in your reply. ' +
         'Then tell the user to start a fresh session, and do not begin new work in this one.',
     },
   }));

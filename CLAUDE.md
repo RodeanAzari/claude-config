@@ -125,8 +125,9 @@ in ~/.claude/skills/project-architecture/SKILL.md §9 (CLAUDE.md ≤ 200 lines, 
 ## Rule 18 — Hand off at 500k tokens of context
 When the session's context reaches about 500k tokens, stop at the next safe point
 (nothing half-edited, checks run on what changed).
-Rewrite the project's docs/PROGRESS.md with the current position and the next step.
-If the project has no PROGRESS.md, give both in the reply instead.
+Rewrite the project's docs/PROGRESS.md with the current position and the next step
+(during planning, before it exists, update docs/planning-status.md instead).
+If the project has neither file, give both in the reply instead.
 Then tell me to start a fresh session, and don't begin new work in this one.
 A hook (`claude-config/hooks/context-handoff.js`) measures the context and sends a
 "Context handoff" message when the limit is passed. Act on it when it arrives; don't guess before.

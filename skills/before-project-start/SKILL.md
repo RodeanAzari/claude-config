@@ -25,6 +25,54 @@ expensive one; use the size guide at the end to decide how much of it to run.
 
 ---
 
+## Resuming and keeping track
+
+This process often takes several sessions, and a session can end without warning. Its state
+lives in `docs/planning-status.md`, not in the chat.
+
+**First thing, every time this skill is run:** look for `docs/planning-status.md` in the
+project folder. If it exists, read it and the files it lists, tell the owner in two or three
+lines where the process stands and what comes next, and continue from there. Do not start
+again at Phase −1 and do not re-ask anything listed under "Decisions settled".
+
+**Create it** at the start of Phase 0, or in Phase −1 if the project folder already exists.
+(Before there is a folder, the verdict in the ideas folder is the only record needed.)
+
+```markdown
+# Planning status — <project>
+Updated: YYYY-MM-DD
+
+## Where we are
+Phase <n> — <name>. One line on what is in progress.
+
+## Next action
+The single next thing to do, specific enough to start without the chat history.
+
+## Done
+One line per finished phase or round, with its result and the file it produced.
+
+## Decisions settled
+One line each: decision — choice — reason. Mark the ones decided by default "(default)".
+Once the concept brief exists, they live in its "Key decisions" section; keep only the
+ones made since then here.
+
+## Open questions
+Questions asked and not yet answered, and anything else waiting on the owner.
+
+## Files so far
+Path — what it is.
+```
+
+**Update it right after each of these, before doing anything else:** a phase finishes; the
+owner answers a grill round; a design round is shown or approved; a batch of reviewers
+returns; the owner makes any decision. "Where we are" and "Next action" are rewritten each
+time; the other sections are added to.
+
+If a context-handoff message arrives (global Rule 18) while this process is running, this is
+the file to update; there is no PROGRESS.md yet.
+
+---
+
 ## Stance for the whole process
 
 - **Ambitious goal, lean path.** Push the goal toward the best version worth building. Push
@@ -188,7 +236,9 @@ Work in **rounds**:
 3. Wait for the owner's answers. The owner may answer "yes to all", answer some, pick a
    different option, or say "use your recommendations for the rest", which settles them as
    recommended.
-4. Settled answers unlock new questions. Recompute the frontier and ask the next round.
+4. Record the round in `docs/planning-status.md` straight away: each answer and each default
+   under "Decisions settled", anything unanswered under "Open questions".
+   Settled answers unlock new questions. Recompute the frontier and ask the next round.
 5. A question that depends on another question still open belongs in a later round.
 
 Round format (one block per question):
@@ -274,10 +324,6 @@ path.
 ```markdown
 # <Project name> — concept brief
 Date: YYYY-MM-DD
-
-## Process status
-Phase reached, rounds completed, open frontier questions, next action.
-(Update this at the end of every session so the process can resume.)
 
 ## Overview
 What it is, who it is for, why it matters. Plain English, one paragraph.
@@ -520,7 +566,8 @@ Use the "Alternatives weighed" section of the brief as the source.
 
 ### Archive the working documents
 Once spec.md exists, move `docs/idea-filter.md`, `docs/intake.md`, `docs/concept-brief.md`
-and `docs/review/` to `docs/archive/`.
+and `docs/review/` to `docs/archive/`. Leave `docs/planning-status.md` in place until
+Phase 5, and update its "Files so far" with the new paths.
 
 ---
 
@@ -539,7 +586,10 @@ job, so that there is one place that does it.
    a fresh session, since this one is full of planning discussion. If the owner says to
    continue here instead, read `~/.claude/skills/project-architecture/SKILL.md` and follow
    its §7a.
-4. Don't create CLAUDE.md or PROGRESS.md here, and don't start implementation.
+4. Once the owner has confirmed, set `docs/planning-status.md` to "Planning complete; next:
+   run /project-architecture" and leave it there. The project-architecture setup moves it
+   to `docs/archive/` when PROGRESS.md takes over.
+5. Don't create CLAUDE.md or PROGRESS.md here, and don't start implementation.
 
 ---
 
@@ -563,5 +613,5 @@ Each reviewer starts from nothing and re-reads the documents and any code it nee
 reviewers and web research are the expensive parts. Research costs grow with how much prior
 art exists. Add reviewers for real
 risks, not for completeness. Re-reviews cost as much as the first round, which is why they're
-capped at one. If the process spans several sessions, the brief's Process status section is
-the handoff; start each new session by reading it.
+capped at one. If the process spans several sessions, `docs/planning-status.md` is the
+handoff (see "Resuming and keeping track").
