@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# pre-commit — lean docs + no secrets. Never bypass with --no-verify.
+root="$(git rev-parse --show-toplevel)" || exit 1
+bash "$root/scripts/check-docs.sh" || exit 1
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so the secret scan cannot run." >&2
+  echo "Install it (https://github.com/gitleaks/gitleaks/releases), then commit again." >&2
+  exit 1
+fi
+gitleaks git --pre-commit --redact --staged --verbose || {
+  echo "pre-commit: possible secret in staged changes. Remove it; if it was real, rotate it." >&2
+  exit 1; }

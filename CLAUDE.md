@@ -27,8 +27,9 @@ Don't "improve" adjacent code, comments, or formatting.
 Don't refactor what isn't broken. Match existing style.
 
 ## Rule 4 — Goal-Driven Execution
-Define success criteria. Loop until verified.
-Don't follow steps. Define success and iterate.
+Define success criteria before starting. Loop until they are verified.
+Steps and checklists serve the criteria. If a step doesn't fit the task, say so
+and adapt it; don't follow it blindly and don't skip it silently.
 Strong success criteria let you loop independently.
 
 ## Rule 5 — In systems you build, use an LLM only for judgment calls
@@ -61,10 +62,10 @@ anything other code or people depend on gets all of this.
 - Never weaken a test to make it pass (delete, skip, loosen tolerance, edit the
   expected value) unless the test itself was wrong, and say so explicitly.
 
-## Rule 9 — Checkpoint after every significant step
-Summarize what was done, what's verified, what's left.
-Don't continue from a state you can't describe back.
-If you lose track, stop and restate. On long tasks, summarize before context runs out.
+## Rule 9 — Checkpoint on long tasks
+On long tasks, at each phase boundary and before context runs out, summarize what was
+done, what's verified, what's left. Short tasks get one report at the end, not checkpoints.
+Don't continue from a state you can't describe back. If you lose track, stop and restate.
 
 ## Rule 10 — Match the codebase's conventions, even if you disagree
 Conformance > taste inside the codebase. Use its test framework, linter and formatter.
@@ -120,6 +121,15 @@ in ~/.claude/skills/project-architecture/SKILL.md §9 (CLAUDE.md ≤ 200 lines, 
 - Current state goes in PROGRESS.md (rewrite it, don't append); decisions in docs/decisions/;
   specs and build plans in docs/.
 - When a command, path or claim in CLAUDE.md turns out to be wrong, fix it or flag it.
+
+## Rule 18 — Hand off at 500k tokens of context
+When the session's context reaches about 500k tokens, stop at the next safe point
+(nothing half-edited, checks run on what changed).
+Rewrite the project's docs/PROGRESS.md with the current position and the next step.
+If the project has no PROGRESS.md, give both in the reply instead.
+Then tell me to start a fresh session, and don't begin new work in this one.
+A hook (`claude-config/hooks/context-handoff.js`) measures the context and sends a
+"Context handoff" message when the limit is passed. Act on it when it arrives; don't guess before.
 
 ## Project lifecycle skills
 Invoke with the slash command, or read the file when the situation applies:

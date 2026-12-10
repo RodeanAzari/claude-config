@@ -11,13 +11,15 @@ existing one. Input can be anything from a one-line idea to a full written spec.
 a spec and build plan that aim high, have survived hostile questioning and independent
 review, and leave no hard question to be discovered halfway through the build.
 
-**No production code is written during this process.** The outputs are documents (and, with
-the owner's approval, small throwaway experiments). Implementation starts only after the owner
-confirms the final spec and plan.
+**No production code is written during this process.** The outputs are documents, static
+design pages for projects with a user interface (Phase 3b), and, with the owner's approval,
+small throwaway experiments. Implementation starts only after the owner confirms the final
+spec and plan.
 
 Phases, in order:
 −1. Worth building? · 0. Intake and research · 1. Grill · 2. Concept brief ·
-3. Independent review · 4. Spec and build plan · 5. Handoff.
+3. Independent review · 3b. Design (projects with a user interface) · 4. Spec and build plan ·
+5. Handoff.
 Phase −1 is a cheap filter that decides whether the rest runs at all. Phase 3 is the
 expensive one; use the size guide at the end to decide how much of it to run.
 
@@ -48,8 +50,11 @@ expensive one; use the size guide at the end to decide how much of it to run.
 
 A quick, cheap filter before investing in the full process. Its job is to kill, park or
 reshape weak ideas early, and to make sure a strong idea is pursued for the right reasons.
-Keep it short: aim for one page and roughly 5–15k tokens. Research only as deep as the
-verdict needs.
+Keep it short: aim for one page. Research only as deep as the verdict needs.
+
+Before anything else, look in the ideas folder (`C:\Users\rodea\ideas\`; from WSL
+`/mnt/c/Users/rodea/ideas/`) for an earlier verdict on this idea or a close one. If there is
+one, start from it and say what has changed since.
 
 ### First, establish the goal
 Ask the owner (or infer from the material and confirm) what the project is for: revenue,
@@ -84,7 +89,10 @@ business does.
    Would they still want to work on it after the novelty wears off?
 
 ### Verdict
-Write `docs/idea-filter.md`:
+Write the verdict to the ideas folder as `<idea-name>.md` (create the folder if missing). An
+idea often has no project folder yet, and a killed one never gets one, so this is the one
+place every verdict lives. If a project folder exists or the verdict is Go, also copy it
+there as `docs/idea-filter.md`. Format:
 
 ```markdown
 # <Idea> — worth building?
@@ -118,8 +126,8 @@ Guidance for the recommendation:
 - **Go** when it holds up. Continue to Phase 0, which builds on this research rather than
   repeating it.
 
-Keep `docs/idea-filter.md` even for killed or parked ideas, so the idea isn't re-evaluated
-from scratch later.
+Keep the ideas-folder copy for every verdict, including Kill and Park, and record the
+owner's final decision in it, so the idea isn't re-evaluated from scratch later.
 
 For a new phase of an existing project, run only criteria 4–6 (buildability, riskiest
 assumptions, effort).
@@ -171,9 +179,12 @@ Work in **rounds**:
    it: prior art, how comparable projects decided, documentation, benchmarks, prices, limits,
    the owner's existing code. Use subagents for anything broad. Never put a decision to the
    owner without having done this.
-2. Ask the most important frontier questions, **at most ~7 per round**, highest-impact first.
-   Every question comes with suggestions, a recommendation, and the reasoning and evidence
-   behind it, in the format below.
+2. Sort the frontier. A decision that is **cheap to reverse** (it can be changed later
+   without redoing much work) is not asked: decide it as recommended and list it under
+   "Decided by default", one line each with the reason. The owner can overrule any of them.
+   Ask the rest, **at most 4 per round**, highest-impact first. Every asked question comes
+   with suggestions, a recommendation, and the reasoning and evidence behind it, in the
+   format below. A round the owner can't read in a few minutes is too long.
 3. Wait for the owner's answers. The owner may answer "yes to all", answer some, pick a
    different option, or say "use your recommendations for the rest", which settles them as
    recommended.
@@ -208,7 +219,17 @@ Rules for suggestions:
 - If the owner's answer conflicts with the evidence, say so once, with the evidence, then
   accept their decision and record it with the reason they gave.
 
-Phase 1 is done when the frontier is empty: every branch visited, nothing silently assumed.
+End each round with the defaults:
+```
+Decided by default (say so if you disagree):
+- <decision>: <choice>, because <reason>.
+```
+
+Phase 1 is done when no open decision is left that is costly to reverse or that the spec
+can't be written without. Every other branch has been decided by default and listed, so
+nothing is silently assumed. If the owner answers three rounds in a row with only "yes to
+all", say so and ask whether the remaining questions should also become defaults; long runs
+of agreement usually mean the rounds are asking too much.
 
 ### Questions the rounds must cover
 - **Problem:** What specific problem or need does this address? How is it handled today, and
@@ -329,7 +350,7 @@ Where they conflict, present both sides to the owner as one decision; don't aver
 | Reviewer | When | Asks |
 |---|---|---|
 | **Inventive catalyst** | The design accepts a painful trade-off | Which trade-off is being accepted as inevitable ("speed requires giving up X")? Is there a known pattern (split it, precompute it, move it out, invert it, add an intermediary, adapt at runtime) that removes the conflict? State the new trade-off each pattern introduces. |
-| **Implementation readiness** | Reviewing the build plan (Phase 4) | Could someone start building each step without making design decisions themselves? Flag every step that leaves a choice (structure, interface, error handling, test) to the implementer. |
+| **Implementation readiness** | Reviewing the phase files (Phase 4) | Could someone start building each step without making design decisions themselves? Flag every step that leaves a choice (structure, interface, error handling, test) to the implementer. |
 
 ### Domain reviewers: design them for this project
 The core reviewers are generic. Most projects fail on risks specific to their domain, so
@@ -365,6 +386,62 @@ review **at most once** after major changes; record what's left as accepted trad
 
 ---
 
+## Phase 3b — Design (projects with a user interface)
+
+Skip this phase for anything without a user interface (a library, a script, a pipeline) and
+say so in one line. It comes before the spec because seeing the product changes what the
+owner asks for.
+
+Everything here is static HTML and CSS that opens by double-clicking the file: no build
+step, no framework, no backend, no network requests. Use realistic sample content, never
+lorem ipsum. Pages must work at phone and desktop widths and meet WCAG 2.2 AA contrast.
+
+### Step 1 — Directions (always)
+1. List the screens the product needs, from the brief: one line each, with what the user
+   does there. Mark the one or two that matter most.
+2. Build those one or two screens in 2–3 clearly different visual directions, each in its
+   own folder: `docs/design/options/a/`, `b/`, `c/`. Different means different layout,
+   density or tone, not the same page in three colours.
+3. Give the owner the file paths to open, with one line on what each direction is going for
+   and what it costs. Recommend one. The owner picks one, mixes them, or asks for another
+   round.
+4. Write `docs/ui.md` from the choice: colours, type scale, spacing, the components and how
+   each behaves, tone of the copy, accessibility rules. Move the rejected options to
+   `docs/archive/design-options/`.
+
+### Step 2 — Full design (only when the owner asks for it)
+Ask once, after step 1: "Do you want every page built out in HTML to adjust before the build,
+or is the direction in ui.md enough?" Do this step only on a yes.
+
+1. Build every screen from the list in `docs/design/pages/`, one HTML file per page, all
+   using one shared `docs/design/pages/design.css` that holds the colours, type and spacing
+   from ui.md as CSS variables. Add `docs/design/pages/index.html` linking every page.
+2. Where a page has states that look different (empty, filled, error, signed out), show
+   each: as sections on the page or as separate files named `<page>--<state>.html`.
+3. Links between pages work, so the owner can click through the product. Forms and buttons
+   don't need to do anything.
+4. Iterate until the owner says the design is approved. The owner may edit the files
+   directly between rounds: **read a file again before every change to it, and never
+   overwrite the owner's edits.** If a request conflicts with something the owner changed by
+   hand, ask. Change shared things (a colour, a button) in `design.css` or in every page, so
+   the pages stay consistent.
+5. If a browser tool is available, look at each page at phone and desktop width before
+   showing it. If not, say the pages were not checked visually.
+6. On approval: update `docs/ui.md` to match what the pages ended up as, and add a table to
+   it listing each page file, what it is, and which screen states it shows. State there
+   that `docs/design/pages/` is the approved design.
+
+### What the design is to the build
+- The pages are the **reference for how the product looks and is laid out**. The build must
+  match them. They are not production code: whether their HTML and CSS are reused or
+  rebuilt in the project's stack is a design decision for the spec.
+- In Phase 4, every user story that has a screen names its design page, and every phase
+  file that builds UI lists the pages it implements under "Design".
+- A change to the design after approval is made in the design pages first, with the owner's
+  OK, and then in the product; never only in the product.
+
+---
+
 ## Phase 4 — Spec, build plan and decisions
 
 Turn the reviewed brief into the project docs. Don't interview the owner again here; write up
@@ -381,6 +458,7 @@ The solution from the user's point of view, including the north star and the fir
 ## User stories / use cases
 A numbered list covering every aspect: "As a <who>, I want <what>, so that <why>."
 (Where there is no human user: "The system must <behaviour> so that <result>.")
+If Phase 3b built design pages, each story with a screen names its page in `docs/design/pages/`.
 
 ## Quality requirements
 Measurable targets for what matters here: performance, accuracy, reliability, security,
@@ -405,14 +483,32 @@ would show it materializing.
 ```
 Before writing the testing section, check the proposed seams with the owner.
 
-### docs/buildplan.md
-Phases in order, riskiest assumptions first. Each phase has a goal, its steps, a
-**done-when** list of checkable criteria, and a rough size. The first phase should produce
-something that runs end to end, however small. Later phases climb toward the north star; mark
-where the stop/pivot criteria get checked.
+### docs/buildplan.md and docs/phases/
+A build session handed one large plan starts skipping steps and inventing details, so the
+plan is written in pieces a session can hold. The formats and rules are in
+`~/.claude/skills/project-architecture/SKILL.md` §4a; follow them. In short:
 
-For medium and large projects, run the **implementation readiness** reviewer on the build plan
-before starting.
+- **`docs/buildplan.md` is the index.** Every phase in order, riskiest assumptions first,
+  each with its goal in a few lines, and where the stop/pivot criteria get checked. The
+  first phase produces something that runs end to end, however small; later phases climb
+  toward the north star.
+- **`docs/phases/NN-name.md` is one phase as a complete work order:** goal, the spec items
+  it implements, the design pages it implements (if Phase 3b made them), what is out of
+  scope for it, the components and interfaces it touches,
+  steps of about one commit each with a check, and a done-when list of commands or
+  observable results. At most 150 lines.
+- **Size each phase to fit in one build session.** If a phase can't be described in 150
+  lines or won't finish in a session, it is two phases. Prefer more, smaller phases.
+- **Write out only the first two phase files now.** The rest stay as index entries and are
+  written when the build reaches them, using what the earlier phases taught.
+- **Small projects** (days, one component, three phases or fewer) keep the phases as
+  sections of `buildplan.md` with the same headings, and no `docs/phases/`.
+
+Check every spec item is covered: each user story or requirement appears under "Implements"
+in a phase file or is named in a later phase's index entry. List any that appear nowhere.
+
+For medium and large projects, run the **implementation readiness** reviewer on the two
+phase files before starting.
 
 ### docs/decisions/NNNN-*.md
 Write a decision record only when all three are true:
@@ -430,30 +526,42 @@ and `docs/review/` to `docs/archive/`.
 
 ## Phase 5 — Hand off to the build
 
-1. Create `CLAUDE.md` and `docs/PROGRESS.md`. If `~/.claude/skills/project-architecture/SKILL.md` exists,
-   follow it. Otherwise: a CLAUDE.md under 200 lines (what this is, hard rules from the spec's
-   constraints, a "where to look" table pointing at the docs), and a PROGRESS.md under 100
-   lines whose handoff points at build plan phase 1.
-2. Commands, code map and gotchas stay empty until code exists. Don't invent them.
-3. Install the enforcement from `~/.claude/skills/project-architecture/SKILL.md` §9 before the first
-   commit: the doc check, the pre-commit hook with the gitleaks secret scan, and the Claude
-   Code hook. Prove each one rejects a violation.
-4. Ask the owner to confirm the shared understanding: spec, build plan and first phase.
-   **Start implementation only after that confirmation.**
+This skill stops at the plan. Turning the plan into the project's working docs (CLAUDE.md,
+PROGRESS.md, architecture.md, security.md, the hooks) is the project-architecture skill's
+job, so that there is one place that does it.
+
+1. Give the owner a short list of what now exists, one line per file: `docs/spec.md`,
+   `docs/buildplan.md`, the phase files, any decision records, and `docs/ui.md` and
+   `docs/design/` if Phase 3b ran.
+2. Ask the owner to confirm the shared understanding: spec, build plan and first phase.
+   Apply any corrections.
+3. Tell the owner the next step is to run `/project-architecture` on this folder, ideally in
+   a fresh session, since this one is full of planning discussion. If the owner says to
+   continue here instead, read `~/.claude/skills/project-architecture/SKILL.md` and follow
+   its §7a.
+4. Don't create CLAUDE.md or PROGRESS.md here, and don't start implementation.
 
 ---
 
 ## How much to run (token cost)
 
-| Project size | Phases | Rough cost |
+| Project size | Phases | Measured cost |
 |---|---|---|
-| Phase −1 only (any size) | The worth-building filter; decides whether to continue. | ~5–15k tokens |
-| Small (days, one component) | −1, 0 (light research), 1 (short), 2, 4 (spec only), 5. Skip Phase 3, or run only the skeptical architect and the ambition reviewer. | ~15–30k tokens |
-| Medium (weeks) | All phases; the 4 core reviewers + 1 domain reviewer, one round. | ~60–100k tokens |
-| Large (months, many components or high stakes) | All phases; core + 1–3 domain reviewers; readiness review of the build plan. | ~100–200k tokens |
+| Phase −1 only (any size) | The worth-building filter; decides whether to continue. | `[TBD]` |
+| Small (days, one component) | −1, 0 (light research), 1 (short), 2, 4 (spec only), 5. Skip Phase 3, or run only the skeptical architect and the ambition reviewer. | `[TBD]` |
+| Medium (weeks) | All phases; the 4 core reviewers + 1 domain reviewer, one round. | `[TBD]` |
+| Large (months, many components or high stakes) | All phases; core + 1–3 domain reviewers; readiness review of the build plan. | `[TBD]` |
 
-Each reviewer re-reads the documents and any code it needs, so each one costs roughly
-10–20k tokens. Research costs grow with how much prior art exists. Add reviewers for real
+Phase 3b applies at every size when there is a user interface: step 1 always, step 2 (every
+page in HTML) only when the owner asks, and it is the most expensive part of this process.
+
+No cost has been measured yet, so don't quote one to the owner. After a run, ask the owner
+for the session's token usage and replace the `[TBD]` for that size with the real figure and
+the project it came from.
+
+Each reviewer starts from nothing and re-reads the documents and any code it needs, so
+reviewers and web research are the expensive parts. Research costs grow with how much prior
+art exists. Add reviewers for real
 risks, not for completeness. Re-reviews cost as much as the first round, which is why they're
 capped at one. If the process spans several sessions, the brief's Process status section is
 the handoff; start each new session by reading it.

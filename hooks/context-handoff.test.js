@@ -1,0 +1,130 @@
+// Tests for context-handoff.js. Run: node --test context-handoff.test.js
+// Expected behaviour comes from global Rule 18 and the transcript format Claude Code
+// writes (one JSON object per line; assistant entries carry message.usage).
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const HOOK = path.join(__dirname, 'context-handoff.js');
+
+function assistant(usage, extra = {}) {
+  return JSON.stringify({ type: 'assistant', isSidechain: false, message: { role: 'assistant', usage }, ...extra });
+}
+const usage = (input, cacheWrite, cacheRead, output) => ({
+  input_tokens: input, cache_creation_input_tokens: cacheWrite, cache_read_input_tokens: cacheRead, output_tokens: output,
+});
+
+// Each test gets its own folder holding the transcript and the hook's state.
+function setup(lines) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'handoff-test-'));
+  const transcript = path.join(dir, 'session.jsonl');
+  if (lines) fs.writeFileSync(transcript, lines.join('\n') + '\n');
+  const run = (event, more = {}, env = {}) => {
+    const r = spawnSync(process.execPath, [HOOK], {
+      input: JSON.stringify({ session_id: 's1', transcript_path: transcript, hook_event_name: event, ...more }),
+      env: { ...process.env, CLAUDE_HANDOFF_STATE_DIR: path.join(dir, 'state'), CLAUDE_HANDOFF_TOKENS: '', ...env },
+      encoding: 'utf8',
+    });
+    assert.strictEqual(r.status, 0, 'the hook must always exit 0');
+    return r.stdout;
+  };
+  const append = (line) => fs.appendFileSync(transcript, line + '\n');
+  return { run, append, transcript };
+}
+
+test('under the limit: says nothing', () => {
+  const { run } = setup([assistant(usage(10, 1000, 498000, 989))]); // 499,999
+  assert.strictEqual(run('PostToolUse'), '');
+  assert.strictEqual(run('UserPromptSubmit'), '');
+});
+
+test('at the limit: tells Claude to hand off and shows the user a message', () => {
+  const { run } = setup([assistant(usage(10, 1000, 498000, 990))]); // 500,000
+  const out = JSON.parse(run('PostToolUse'));
+  assert.strictEqual(out.hookSpecificOutput.hookEventName, 'PostToolUse');
+  assert.match(out.hookSpecificOutput.additionalContext, /PROGRESS\.md/);
+  assert.match(out.hookSpecificOutput.additionalContext, /fresh session/);
+  assert.match(out.hookSpecificOutput.additionalContext, /500k tokens/);
+  assert.match(out.systemMessage, /500k/);
+});
+
+test('counts input, cache write, cache read and output together', () => {
+  // Each part alone is under the limit; only the sum reaches it.
+  const { run } = setup([assistant(usage(125000, 125000, 125000, 125000))]);
+  assert.notStrictEqual(run('PostToolUse'), '');
+});
+
+test('uses the latest reply, not the largest', () => {
+  const { run } = setup([assistant(usage(0, 0, 600000, 0)), assistant(usage(0, 0, 100000, 0))]);
+  assert.strictEqual(run('PostToolUse'), ''); // e.g. after compaction
+});
+
+test('ignores subagent entries and non-assistant lines', () => {
+  const { run } = setup([
+    assistant(usage(0, 0, 100000, 0)),
+    assistant(usage(0, 0, 900000, 0), { isSidechain: true }),
+    JSON.stringify({ type: 'user', message: { usage: usage(0, 0, 900000, 0) } }),
+    'not json at all "usage"',
+  ]);
+  assert.strictEqual(run('PostToolUse'), '');
+});
+
+test('tool calls: reminded once, then again only after 50k more', () => {
+  const { run, append } = setup([assistant(usage(0, 0, 510000, 0))]);
+  assert.notStrictEqual(run('PostToolUse'), '');
+  assert.strictEqual(run('PostToolUse'), '');
+  append(assistant(usage(0, 0, 559999, 0)));
+  assert.strictEqual(run('PostToolUse'), '');
+  append(assistant(usage(0, 0, 560000, 0)));
+  assert.match(JSON.parse(run('PostToolUse')).hookSpecificOutput.additionalContext, /560k/);
+});
+
+test('user prompts: reminded every time', () => {
+  const { run } = setup([assistant(usage(0, 0, 510000, 0))]);
+  const first = JSON.parse(run('UserPromptSubmit'));
+  assert.strictEqual(first.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
+  assert.notStrictEqual(run('UserPromptSubmit'), '');
+});
+
+test('dropping back under the limit resets the reminder', () => {
+  const { run, append } = setup([assistant(usage(0, 0, 510000, 0))]);
+  assert.notStrictEqual(run('PostToolUse'), '');
+  append(assistant(usage(0, 0, 100000, 0)));
+  assert.strictEqual(run('PostToolUse'), '');
+  append(assistant(usage(0, 0, 505000, 0)));
+  assert.notStrictEqual(run('PostToolUse'), '');
+});
+
+test('a subagent tool call says nothing and does not use up the reminder', () => {
+  const { run } = setup([assistant(usage(0, 0, 510000, 0))]);
+  assert.strictEqual(run('PostToolUse', { agent_id: 'a1' }), '');
+  assert.notStrictEqual(run('PostToolUse'), '');
+});
+
+test('other events say nothing', () => {
+  const { run } = setup([assistant(usage(0, 0, 510000, 0))]);
+  assert.strictEqual(run('Stop'), '');
+});
+
+test('the limit can be changed with CLAUDE_HANDOFF_TOKENS', () => {
+  const { run } = setup([assistant(usage(0, 0, 1500, 0))]);
+  assert.strictEqual(run('PostToolUse'), '');
+  assert.notStrictEqual(run('PostToolUse', {}, { CLAUDE_HANDOFF_TOKENS: '1000' }), '');
+});
+
+test('finds the reply when a huge tool result follows it', () => {
+  const { run, append } = setup([assistant(usage(0, 0, 510000, 0))]);
+  append(JSON.stringify({ type: 'user', content: 'x'.repeat(5 * 1024 * 1024) })); // more than the tail read
+  assert.notStrictEqual(run('PostToolUse'), '');
+});
+
+test('problems are silent: missing transcript, empty transcript, bad input', () => {
+  assert.strictEqual(setup(null).run('PostToolUse'), '');
+  assert.strictEqual(setup([]).run('PostToolUse'), '');
+  const r = spawnSync(process.execPath, [HOOK], { input: 'not json', encoding: 'utf8' });
+  assert.strictEqual(r.status, 0);
+  assert.strictEqual(r.stdout, '');
+});
