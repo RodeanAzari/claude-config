@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# pre-commit for claude-config — lean global CLAUDE.md, working scripts, no secrets.
+# Never bypass with --no-verify. Enable once per clone: git config core.hooksPath .githooks
+# This repo holds the check-docs template, so it runs the template itself, not a copy.
+root="$(git rev-parse --show-toplevel)" || exit 1
+cd "$root" || exit 1
+
+bash skills/project-architecture/templates/check-docs.sh || exit 1
+
+staged="$(git diff --cached --name-only)"
+# The hook's tests take about a second, so they always run.
+node --test hooks/context-handoff.test.js >/dev/null 2>&1 || {
+  echo "pre-commit: hooks/context-handoff tests fail. Run: node --test hooks/context-handoff.test.js" >&2
+  exit 1; }
+# The doc check's tests take a minute or two, so they run only when it or its tests change.
+if grep -qE '^skills/project-architecture/(templates/check-docs\.sh|test-check-docs\.sh)$' <<<"$staged"; then
+  echo "pre-commit: check-docs.sh changed, running its tests (a minute or two)..." >&2
+  bash skills/project-architecture/test-check-docs.sh >&2 || exit 1
+fi
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so the secret scan cannot run." >&2
+  echo "Install it (https://github.com/gitleaks/gitleaks/releases), then commit again." >&2
+  exit 1
+fi
+gitleaks git --pre-commit --redact --staged --verbose || {
+  echo "pre-commit: possible secret in staged changes. Remove it; if it was real, rotate it." >&2
+  exit 1; }
