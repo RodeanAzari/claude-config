@@ -91,14 +91,15 @@ test('no settings file: one is created with the base and the hook', () => {
 
 test('existing file: machine keys kept, old file backed up, second run changes nothing', () => {
   const dir = tmp();
-  const before = JSON.stringify({ theme: 'light', effortLevel: 'high', permissions: { allow: ['Bash(ls:*)'] } });
+  // onlyOnThisMachine stands for any key the base file does not hold, whatever the base holds.
+  const before = JSON.stringify({ theme: 'light', onlyOnThisMachine: 'kept', permissions: { allow: ['Bash(ls:*)'] } });
   fs.writeFileSync(path.join(dir, 'settings.json'), before);
   const first = runIn(dir);
   assert.strictEqual(first.status, 0);
   assert.match(first.stdout, /theme: "light" -> "dark"/);
   const s = JSON.parse(read(dir));
   assert.strictEqual(s.theme, 'dark');
-  assert.strictEqual(s.effortLevel, 'high');
+  assert.strictEqual(s.onlyOnThisMachine, 'kept');
   assert.deepStrictEqual(s.permissions, { allow: ['Bash(ls:*)'] });
   assert.strictEqual(read(dir, 'settings.json.bak'), before);
 

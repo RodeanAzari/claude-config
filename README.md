@@ -5,7 +5,7 @@ Single source for my Claude Code global setup, shared by Windows and WSL.
 | Path | What |
 |---|---|
 | `CLAUDE.md` | Global rules, loaded in every session |
-| `settings.base.json` | Settings shared by every machine: default model, theme, per-model context window |
+| `settings.base.json` | Settings shared by every machine: default model, effort level, theme, per-model context window |
 | `install.js` | Applies `settings.base.json` and registers the hooks in this machine's `~/.claude/settings.json` |
 | `hooks/context-handoff.js` | Hook that tells Claude to hand off when the context passes 500k tokens |
 | `skills/before-project-start/` | `/before-project-start`: worth-building filter, research, grilling, review, spec and build plan; a short lane for projects of a few days; `design.md` is read only for projects with a user interface |
@@ -61,8 +61,9 @@ node install.js        # run in Windows and in WSL, and again after settings.bas
 To change a setting on every machine: edit `settings.base.json`, commit, run
 `node install.js` on each side, and start a new session. A setting changed only in
 `~/.claude/settings.json` stays on that machine, and is overwritten by the next install if
-the base holds the same key. Effort levels are left out of the base on purpose, because
-`/effort` changes them per machine. It needs `node` on the PATH.
+the base holds the same key. That includes the default model and the effort levels: a
+change made with `/model` or `/effort` lasts on that machine until the next install. It
+needs `node` on the PATH.
 Tests: `node --test install.test.js`.
 
 ## This repo's own checks
