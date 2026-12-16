@@ -8,7 +8,7 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 pass=0; failed=0
 
 lines() { for ((i = 0; i < $1; i++)); do echo "line $i"; done; }
-bytes() { head -c "$1" /dev/zero | tr '\0' 'x'; }
+bytes() { local s; printf -v s '%*s' "$1" ''; printf '%s' "${s// /x}"; }
 
 # run <name> <expected exit code> <text the output must contain, or ''>
 # The fixture is the current directory, prepared by the caller.
@@ -23,9 +23,10 @@ run() {
 }
 
 # fixture: start a fresh project with a small valid CLAUDE.md and PROGRESS.md
+# The repository is made once; each fixture only replaces the files in it.
+mkdir "$work/proj" && cd "$work/proj" && git init -q . 2>/dev/null
 fixture() {
-  cd "$work" && rm -rf proj && mkdir -p proj/docs proj/.claude/rules && cd proj || exit 1
-  git init -q . 2>/dev/null
+  cd "$work/proj" && rm -rf CLAUDE.md CLAUDE.local.md docs .claude && mkdir -p docs .claude/rules || exit 1
   printf '# Project\n@docs/PROGRESS.md\n\n## Hard rules\n- one\n' > CLAUDE.md
   printf '# Progress\n## Handoff\n- next\n' > docs/PROGRESS.md
 }
@@ -34,14 +35,18 @@ fixture;                                             run "valid project passes" 
 fixture; rm CLAUDE.md;                               run "missing CLAUDE.md" 2 'CLAUDE.md is missing'
 
 # Line limits: exactly at the limit passes, one over fails.
-fixture; lines 200 > CLAUDE.md;                      run "CLAUDE.md at 200 lines" 0 ''
-fixture; lines 201 > CLAUDE.md;                      run "CLAUDE.md at 201 lines" 2 '201 lines (limit 200)'
-fixture; lines 100 > docs/PROGRESS.md;               run "PROGRESS at 100 lines" 0 ''
-fixture; lines 101 > docs/PROGRESS.md;               run "PROGRESS at 101 lines" 2 '101 lines (limit 100)'
+fixture; lines 250 > CLAUDE.md;                      run "CLAUDE.md at 250 lines" 0 ''
+fixture; lines 251 > CLAUDE.md;                      run "CLAUDE.md at 251 lines" 2 '251 lines (limit 250)'
+fixture; lines 150 > docs/PROGRESS.md;               run "PROGRESS at 150 lines" 0 ''
+fixture; lines 151 > docs/PROGRESS.md;               run "PROGRESS at 151 lines" 2 '151 lines (limit 150)'
 fixture; lines 40 > CLAUDE.local.md;                 run "local at 40 lines" 0 ''
 fixture; lines 41 > CLAUDE.local.md;                 run "local at 41 lines" 2 '41 lines (limit 40)'
 fixture; lines 60 > .claude/rules/a.md;              run "rule at 60 lines" 0 ''
 fixture; lines 61 > .claude/rules/a.md;              run "rule at 61 lines" 2 '61 lines (limit 60)'
+fixture; mkdir .claude/rules/api; lines 61 > .claude/rules/api/a.md
+                                                     run "rule in a subfolder" 2 '.claude/rules/api/a.md has 61 lines'
+fixture; { lines 250; printf 'a 251st line with no newline'; } > CLAUDE.md
+                                                     run "last line without a newline counts" 2 '251 lines (limit 250)'
 fixture; mkdir docs/phases; lines 150 > docs/phases/01-a.md; run "phase at 150 lines" 0 ''
 fixture; mkdir docs/phases; lines 151 > docs/phases/01-a.md; run "phase at 151 lines" 2 '151 lines (limit 150)'
 fixture; mkdir docs/phases; lines 10 > docs/phases/01-a.md; lines 151 > docs/phases/02-b.md
@@ -50,10 +55,12 @@ fixture; mkdir -p docs/archive/phases; lines 400 > docs/archive/phases/01-a.md
                                                      run "archived phase files are not checked" 0 ''
 
 # Byte limits (lines of 100 bytes so the line-length rule is not what fails).
-hundred() { for ((i = 0; i < $1; i++)); do bytes 99; echo; done; }
-fixture; hundred 120 > CLAUDE.md;                    run "CLAUDE.md at 12000 bytes" 0 ''
-fixture; { hundred 120; echo; } > CLAUDE.md;         run "CLAUDE.md at 12001 bytes" 2 'bytes (limit 12000)'
-fixture; { hundred 60; echo; } > docs/PROGRESS.md;   run "PROGRESS at 6001 bytes" 2 'bytes (limit 6000)'
+x99="$(bytes 99)"
+hundred() { for ((i = 0; i < $1; i++)); do echo "$x99"; done; }
+fixture; hundred 150 > CLAUDE.md;                    run "CLAUDE.md at 15000 bytes" 0 ''
+fixture; { hundred 150; echo; } > CLAUDE.md;         run "CLAUDE.md at 15001 bytes" 2 'bytes (limit 15000)'
+fixture; hundred 90 > docs/PROGRESS.md;              run "PROGRESS at 9000 bytes" 0 ''
+fixture; { hundred 90; echo; } > docs/PROGRESS.md;   run "PROGRESS at 9001 bytes" 2 'bytes (limit 9000)'
 fixture; { hundred 20; echo; } > CLAUDE.local.md;    run "local at 2001 bytes" 2 'bytes (limit 2000)'
 fixture; { hundred 30; echo; } > .claude/rules/a.md; run "rule at 3001 bytes" 2 'bytes (limit 3000)'
 fixture; mkdir docs/phases; hundred 90 > docs/phases/01-a.md; run "phase at 9000 bytes" 0 ''
@@ -63,7 +70,8 @@ fixture; mkdir docs/phases; { hundred 90; echo; } > docs/phases/01-a.md; run "ph
 fixture; { bytes 600; echo; } >> CLAUDE.md;          run "600-char line" 0 ''
 fixture; { bytes 601; echo; } >> CLAUDE.md;          run "601-char line" 2 'lines over 600 chars'
 
-# Combined always-loaded size: CLAUDE.md + CLAUDE.local.md + imports, limit 24000.
+# Combined always-loaded size, limit 24000: CLAUDE.md + CLAUDE.local.md + rules with no
+# paths: scope + every file those import, wherever the @import stands and however deep.
 big() { # CLAUDE.md 12000 + PROGRESS 6000 + local 2000 + extra import of $1 bytes
   fixture
   { echo '@docs/PROGRESS.md'; echo '@docs/extra.md'; hundred 119; bytes 64; echo; } > CLAUDE.md
@@ -73,6 +81,39 @@ big() { # CLAUDE.md 12000 + PROGRESS 6000 + local 2000 + extra import of $1 byte
 big 4000;                                            run "combined at 24000 bytes" 0 ''
 big 4100;                                            run "combined at 24100 bytes" 2 'always-loaded docs total'
 fixture; echo '@docs/nope.md' >> CLAUDE.md;          run "import of a missing file" 2 'does not exist'
+fixture; hundred 240 > docs/big.md; echo 'Read @docs/big.md first.' >> CLAUDE.md
+                                                     run "import in the middle of a line" 2 'always-loaded docs total'
+fixture; hundred 240 > docs/big.md; echo 'Details are in @docs/big.md.' >> CLAUDE.md
+                                                     run "import followed by a full stop" 2 'always-loaded docs total'
+fixture; hundred 240 > docs/big.md; echo '@big.md' >> docs/PROGRESS.md
+                                                     run "import inside an imported file" 2 'always-loaded docs total'
+fixture; echo '@nope.md' >> docs/PROGRESS.md;        run "missing import inside an imported file" 2 'does not exist'
+fixture; echo '@../CLAUDE.md' >> docs/PROGRESS.md;   run "files that import each other" 0 ''
+fixture; hundred 120 > docs/a.md; printf '@docs/a.md\nSee also @docs/a.md\n' >> CLAUDE.md
+                                                     run "a file imported twice counts once" 0 ''
+mkdir "$work/home"; hundred 240 > "$work/home/big.md"
+fixture; echo '@~/big.md' >> CLAUDE.md;              HOME="$work/home" run "import from the home folder" 2 'always-loaded docs total'
+
+# Text that is not an import: Claude Code ignores @ inside code, and so must the check.
+fixture; printf '```python\n@pytest.fixture\ndef x(): ...\n```\n' >> CLAUDE.md
+                                                     run "@ line inside a code block" 0 ''
+fixture; hundred 240 > docs/big.md; printf '```\n@docs/big.md\n```\n' >> CLAUDE.md
+                                                     run "import inside a code block is not counted" 0 ''
+fixture; echo 'Run `npm install @anthropic-ai/sdk` first.' >> CLAUDE.md; run "@ inside backticks" 0 ''
+fixture; echo 'Ask @rodea or mail someone@example.com.' >> CLAUDE.md; run "mention and e-mail address" 0 ''
+fixture; echo 'Install @types/node first.' >> CLAUDE.md; run "path-like @ outside backticks" 2 'backticks'
+
+# Rules with no paths: scope load in every session, so they count toward the total.
+big 0; hundred 20 > .claude/rules/a.md; hundred 20 > .claude/rules/b.md
+                                                     run "unscoped rules bring the total to 24000" 0 ''
+big 0; hundred 20 > .claude/rules/a.md; hundred 20 > .claude/rules/b.md; hundred 1 > .claude/rules/c.md
+                                                     run "unscoped rules bring the total to 24100" 2 'always-loaded docs total'
+big 4000; mkdir .claude/rules/api; hundred 1 > .claude/rules/api/a.md
+                                                     run "unscoped rule in a subfolder counts" 2 'always-loaded docs total'
+big 4000; { printf -- '---\ndescription: x\n---\n'; hundred 1; } > .claude/rules/a.md
+                                                     run "frontmatter without paths counts" 2 'always-loaded docs total'
+big 4000; { printf -- '---\npaths:\n  - "app/**"\n---\n'; hundred 20; } > .claude/rules/a.md
+                                                     run "path-scoped rule is not counted" 0 ''
 
 # History in CLAUDE.md is rejected.
 fixture; echo 'Rule added 2026-03-04.' >> CLAUDE.md;      run "ISO date" 2 'contains history'

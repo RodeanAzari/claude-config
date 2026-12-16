@@ -1,5 +1,6 @@
 // Tests for context-handoff.js. Run: node --test context-handoff.test.js
-// Expected behaviour comes from global Rule 18 and the transcript format Claude Code
+// Expected behaviour comes from the global CLAUDE.md rule "Hand off at 500k tokens of
+// context" and the transcript format Claude Code
 // writes (one JSON object per line; assistant entries carry message.usage).
 const test = require('node:test');
 const assert = require('node:assert');

@@ -23,7 +23,7 @@ not kept.
   date.
 - **Triage on a fixed schedule:** bugs go to the fix queue with severity; requests are counted
   and grouped, not built on first mention.
-- **Usage and feedback decide what gets built next** (global Rule 14), not speculation. When
+- **Usage and feedback decide what gets built next** (global CLAUDE.md, "Short cycles, real users, small MVPs"), not speculation. When
   something is built because of feedback, tell the people who asked.
 
 ### Incidents

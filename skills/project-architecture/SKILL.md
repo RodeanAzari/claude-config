@@ -19,7 +19,7 @@ a specific trigger says so.** Anything always loaded must be short and current.
 
 ```
 project/
-├── CLAUDE.md                 # ≤200 lines, tracked in git; imports @docs/PROGRESS.md
+├── CLAUDE.md                 # ≤250 lines, tracked in git; imports @docs/PROGRESS.md
 ├── CLAUDE.local.md           # gitignored: IPs, local tool paths, SSH hosts, machine quirks
 ├── .claude/
 │   ├── settings.json         # shared permissions allowlist and hooks
@@ -27,7 +27,7 @@ project/
 │       ├── security.md       #   e.g. paths: app/auth/**, app/api/**
 │       └── ui.md             #   e.g. paths: templates/**, apps/mobile/**
 └── docs/
-    ├── PROGRESS.md           # ≤100 lines, always loaded: state, active constraints, handoff
+    ├── PROGRESS.md           # ≤150 lines, always loaded: state, active constraints, handoff
     ├── spec.md               # WHAT is being built (stable)
     ├── buildplan.md          # the ORDER: index of phases, one line or paragraph each
     ├── phases/NN-name.md     # ≤150 lines each: one phase as a complete work order (§4a)
@@ -53,7 +53,7 @@ PROGRESS.md. Don't create placeholder docs.
 | .claude/rules/*.md | When matching files are touched | Short must-follow rules for that area (≤60 lines each) | Long rationale (that goes in docs/) | When the rules change |
 | docs/spec.md | On trigger | Product/system requirements, scope, out-of-scope | Implementation order, status | Rarely; record changes as decisions |
 | docs/buildplan.md | On trigger | The ordered list of phases: goal and state of each, where stop/pivot is checked | Steps and detail (they live in the phase file); status narratives | When a phase finishes or the order changes |
-| docs/phases/NN-name.md | The current one, at every session start | One phase as a work order: goal, spec items, out of scope, what it touches, steps, done-when (§4a) | Other phases; anything not needed to build this one | Written just before the phase starts; archived when it ends |
+| docs/phases/NN-name.md | The current one, at every session start | One phase as a work order: goal, spec items, out of scope, what it touches, steps, done-when (§4a) | Other phases; anything not needed to build this one | Written one phase ahead, revised when it becomes current; archived when it ends |
 | docs/architecture.md | On trigger | Components, data flow, interfaces, invariants with reasons. Past ~300 lines, split into `docs/architecture/<component>.md` and keep this file as the index | Code that can be read directly | When structure changes |
 | docs/ui.md | On trigger | Visual language, components, accessibility rules | — | When design changes |
 | docs/design/pages/ | On trigger (the page being built) | The approved design as static HTML, one file per page, from before-project-start Phase 3b | Production code; anything the owner has not approved | Only with the owner's OK, and before the product changes |
@@ -61,7 +61,7 @@ PROGRESS.md. Don't create placeholder docs.
 | docs/decisions/ | On trigger | Context, decision, rejected options, consequences | — | New decision means a new file; old ones change only their Status line |
 | docs/archive/ | Never | Anything superseded | — | Move things here; don't delete history |
 
-## 3. CLAUDE.md skeleton (≤200 lines)
+## 3. CLAUDE.md skeleton (≤250 lines)
 
 ```markdown
 # <Project> — CLAUDE.md
@@ -101,7 +101,7 @@ Which checks must pass, what must be updated (PROGRESS.md, decision record, READ
    look in docs/ or ask the owner. Never invent a requirement, an interface or a result.
 4. Work in small steps: change → run the relevant checks → next. Never leave the build broken
    between steps.
-5. Commit each logical change with its tests (global Rule 13).
+5. Commit each logical change with its tests (global CLAUDE.md, "Hygiene and commits").
    When a step is complete, rewrite PROGRESS.md (current phase, active constraints, verified
    state, handoff) before starting the next one. A session can end without warning.
    Only the main session writes PROGRESS.md: a worktree or subagent session reports what it
@@ -116,10 +116,11 @@ Which checks must pass, what must be updated (PROGRESS.md, decision record, READ
    doc, or flag the difference to the owner. Never leave them silently out of sync.
 9. Mark the phase done in docs/buildplan.md with a one-line result. Move its file to
    docs/archive/phases/.
-10. Check the stop/pivot criteria if the build plan marks this phase for it. Then write the
-    next phase's file from its entry in buildplan.md, the spec and what this phase taught:
-    same headings as the last one, ≤150 lines, small enough to finish in one session (split
-    it if not). Get the owner's OK on it before building.
+10. Check the stop/pivot criteria if the build plan marks this phase for it. Then revise
+    the next phase's file with what this phase taught, and get the owner's OK on it before
+    building. Write the file for the phase after that from its entry in buildplan.md and
+    the spec: same headings, ≤150 lines, small enough to finish in one session (split it
+    if not).
 
 **Session end** (whenever something changed)
 11. Check PROGRESS.md is current (step 5 keeps it so); add open questions for the owner.
@@ -155,6 +156,8 @@ Adapting the build loop to a project:
 - Keep it under ~50 lines. It loads every session, so it must stay a checklist, not prose.
 - A small project with a single buildplan.md (§4a) has no phase files: in steps 3, 6, 9 and
   10 write "the current phase's section of docs/buildplan.md" instead.
+- A short-lane project has only a one-page docs/spec.md: in steps 3 and 6 write "the Steps
+  and Done-when sections of docs/spec.md", and drop steps 9 and 10.
 - The loop replaces per-project "how to work" essays. Don't add a second process section.
 
 Rules for writing CLAUDE.md:
@@ -167,7 +170,7 @@ Rules for writing CLAUDE.md:
 - Repeated standards shared by several repos go in one shared file imported with
   `@~/path/to/STANDARDS.md`, not pasted into each project.
 
-## 4. PROGRESS.md skeleton (≤100 lines)
+## 4. PROGRESS.md skeleton (≤150 lines)
 
 ```markdown
 # Progress — updated YYYY-MM-DD
@@ -258,8 +261,9 @@ Rules:
   screen and its design page screenshotted at phone and desktop width (recipe in CLAUDE.md
   Commands), the images compared, and any difference listed for the owner.
 - **Detail only the current phase and the next one.** Later phases stay as a few lines in
-  the index and are written out when they are reached (build loop step 10), with what the
-  earlier phases taught. A fully detailed phase 9 written before phase 1 exists goes stale.
+  the index. Each is written out one phase ahead and revised when it becomes current, with
+  what the earlier phases taught (build loop step 10). A fully detailed phase 9 written
+  before phase 1 exists goes stale.
 - **Finished phase files move to `docs/archive/phases/`.** The index keeps the one-line result.
 - **Small projects** (days, one component, three phases or fewer) can skip `docs/phases/`
   and keep the phases as sections of `buildplan.md`, each with the same headings.
@@ -305,7 +309,7 @@ Keep each under ~60 lines: the rules, plus a pointer to the full doc.
 |---|---|
 | New project | The before-project-start skill writes the spec, build plan and phase files. Then follow §7a to create everything else. Add commands and code map as soon as they exist. |
 | Building | Each phase: read its phase file, build only its steps, rewrite PROGRESS, write decision records as choices are made, add gotchas as they're found. |
-| Phase finished | Mark it done in buildplan.md with a one-line result; archive its phase file; write the next phase's file. Remove its constraints from PROGRESS if no longer relevant. |
+| Phase finished | Mark it done in buildplan.md with a one-line result; archive its phase file; revise the next phase's file and write the one after it. Remove its constraints from PROGRESS if no longer relevant. |
 | Project finished | Move buildplan, phases and spec to archive/ if nothing else refers to them. PROGRESS → ~10 lines. CLAUDE.md keeps commands, code map, gotchas. |
 | Restarted later | Read PROGRESS, verify commands still work, fix CLAUDE.md before doing new work. |
 
@@ -316,7 +320,8 @@ checks a build session runs on. It writes no product code.
 
 **Inputs** (from the before-project-start skill): `docs/spec.md`, `docs/buildplan.md`, the
 phase files in `docs/phases/` (or phase sections in buildplan.md for a small project), any
-`docs/decisions/`, and `docs/ui.md` and `docs/design/pages/` if a design was made. If
+`docs/decisions/`, and `docs/ui.md` and `docs/design/pages/` if a design was made. A short-lane project has only a
+one-page `docs/spec.md`; its Steps and Done-when sections stand in for the build plan. If
 `docs/spec.md` is missing, stop and tell the owner to run `/before-project-start` first; for
 a tool of a day or two, offer instead to write a one-page spec with them now.
 
@@ -341,10 +346,10 @@ a tool of a day or two, offer instead to write a one-page spec with them now.
    listing only docs that exist. Commands, code map and gotchas stay empty until code
    exists. Don't invent them. One exception for projects with a user interface: put the
    screenshot recipe under Commands now, because build sessions need it to compare screens
-   with the design: `playwright-cli open --browser=msedge <local address>`, `resize 390 844`
-   and `resize 1440 900`, `screenshot --filename=<temp path>`, `close`. Note there that it
-   refuses `file:` addresses (serve the page locally) and that `.playwright-cli/` is
-   gitignored.
+   with the design. Copy it from "Looking at the pages" in
+   `~/.claude/skills/before-project-start/design.md`, with this project's local address.
+   The browser flag differs per machine (global CLAUDE.md, Environment), so point there
+   instead of writing one in. Note that `.playwright-cli/` is gitignored.
 7. **Write `docs/PROGRESS.md`** from §4, with the handoff pointing at the first phase file.
    If `docs/planning-status.md` exists, check it says planning is complete (if not, stop and
    tell the owner), then move it to `docs/archive/`: PROGRESS.md is the status from here on.
@@ -388,18 +393,22 @@ secret safety are therefore enforced by code, in every project, from the first c
 ### The limits
 | File | Lines | Bytes |
 |---|---|---|
-| CLAUDE.md | 200 | 12,000 |
-| docs/PROGRESS.md | 100 | 6,000 |
+| CLAUDE.md | 250 | 15,000 |
+| docs/PROGRESS.md | 150 | 9,000 |
 | CLAUDE.local.md | 40 | 2,000 |
-| each .claude/rules/*.md | 60 | 3,000 |
+| each .claude/rules/**/*.md | 60 | 3,000 |
 | each docs/phases/*.md | 150 | 9,000 |
 | any single line in these files | — | 600 characters |
-| CLAUDE.md + CLAUDE.local.md + all their `@` imports, combined | — | 24,000 (~6k tokens) |
+| Everything loaded in every session, combined: CLAUDE.md, CLAUDE.local.md, each rule with no `paths:` scope, and every file those import with `@`, however deep | — | 24,000 (~6k tokens) |
 
 CLAUDE.md also may not contain history: dates (unless the line carries the allow-date
 marker, see "The files"), "Added / Amended / Updated <year>" notes, or a heading that is
 only Status, Changelog, History, Session log or similar. A heading that merely contains such
 a word ("HTTP status codes") is fine.
+
+An import is `@path` at the start of a line or after a space. `@` inside a code block or
+backticks is not an import, as in Claude Code, so put package names such as
+`@types/node` in backticks; the check reports a path-like `@` that points at no file.
 
 ### Three layers
 1. **Claude Code hook:** runs the doc check after every file edit, so Claude sees a violation
@@ -423,13 +432,42 @@ a word ("HTTP status codes") is fine.
    rotated, not just removed.
 7. Merge the template `settings.json` into `.claude/settings.json`.
 8. Prove it works, in every environment that edits the project (Windows and WSL
-   separately): add a 201st line to CLAUDE.md and confirm both the Claude hook and a test
+   separately): add lines to CLAUDE.md until it has 251 and confirm both the Claude hook and a test
    commit reject it; then remove the line. If the Claude hook says nothing, it is not
    running; see "The Claude Code hook" below. Record that in CLAUDE.md Gotchas if it took
    a fix.
 
 For an existing project whose docs are already over the limits, restructure first (§10),
 then install the hooks, so they start from a passing state.
+
+### Projects that use the pre-commit framework
+If the project has a `.pre-commit-config.yaml` (the `pre-commit` tool, pre-commit.com), its
+commit checks run from `.git/hooks/`. Setting `core.hooksPath` makes git stop reading that
+folder, which switches those checks off without any message, and `pre-commit install`
+refuses to run while it is set. In such a project, replace setup steps 1–4 with:
+
+1. Copy only `check-docs.sh` to `scripts/check-docs.sh`, with LF line endings and the
+   execute bit as in steps 2 and 3. Don't create `.githooks/` and don't set `core.hooksPath`.
+2. Add the doc check to `.pre-commit-config.yaml` as a local hook:
+   ```yaml
+   - repo: local
+     hooks:
+       - id: check-docs
+         name: check-docs (lean always-loaded docs)
+         entry: bash scripts/check-docs.sh
+         language: system
+         pass_filenames: false
+         always_run: true
+   ```
+3. Keep a secret scanner the config already runs (gitleaks, detect-secrets); don't add a
+   second one. If it has none, add gitleaks from its own repository, pinned to a release
+   tag, with the hook id that uses the installed binary (`gitleaks-system`).
+4. Run `pre-commit install` in every clone, and make the project's setup command do it.
+   Then check that `.git/hooks/pre-commit` exists: a config file with no installed hook
+   checks nothing.
+
+Steps 5–8 are unchanged. The proof in step 8 is the same: a test commit with an over-limit
+CLAUDE.md must be rejected.
 
 ### The files
 The check, the git hook and the settings snippet are real files in

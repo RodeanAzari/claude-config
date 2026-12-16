@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// context-handoff.js — Claude Code hook for global Rule 18.
+// context-handoff.js — Claude Code hook for the global CLAUDE.md rule "Hand off at 500k
+// tokens of context".
 // Reads the session's real context size from its transcript. Once it passes the limit,
 // tells Claude to write the handoff and tells the user to start a fresh session.
 // Registered for PostToolUse and UserPromptSubmit in ~/.claude/settings.json.
@@ -73,7 +74,7 @@ function main() {
     hookSpecificOutput: {
       hookEventName: event,
       additionalContext:
-        `Context handoff (global Rule 18): this session's context is about ${k}k tokens, over the ${limitK}k limit. ` +
+        `Context handoff (global CLAUDE.md, "Hand off at 500k tokens of context"): this session's context is about ${k}k tokens, over the ${limitK}k limit. ` +
         'Stop at the next safe point (nothing half-edited, checks run on what changed). ' +
         "Rewrite the project's docs/PROGRESS.md with the current position and the next step " +
         '(during planning, before PROGRESS.md exists, update docs/planning-status.md instead); ' +

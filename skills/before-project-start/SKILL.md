@@ -16,12 +16,59 @@ design pages for projects with a user interface (Phase 3b), and, with the owner'
 small throwaway experiments. Implementation starts only after the owner confirms the final
 spec and plan.
 
-Phases, in order:
+Projects of a few days take the short lane below instead. Phases, in order:
 −1. Worth building? · 0. Intake and research · 1. Grill · 2. Concept brief ·
 3. Independent review · 3b. Design (projects with a user interface) · 4. Spec and build plan ·
 5. Handoff.
 Phase −1 is a cheap filter that decides whether the rest runs at all. Phase 3 is the
 expensive one; use the size guide at the end to decide how much of it to run.
+
+---
+
+## Short lane (projects of a few days)
+
+Use this instead of the phases when all of these hold: the work is a few days or less, it
+is one component, it is for the owner's own use or for learning (no other people's data, no
+money, no public launch), and nothing in it is costly to reverse. If unsure which lane
+fits, ask the owner. The whole lane is one session and one document.
+
+1. Look in the ideas folder for an earlier verdict, as in Phase −1.
+2. Search briefly for prior art. If something already does the job, say so and stop,
+   unless the owner still wants to build it (learning is a valid reason).
+3. Ask at most one round of questions, in the Phase 1 format, and only what the page below
+   can't be written without. Decide the rest by default and list those decisions.
+4. Write `docs/spec.md`, one page:
+   ```markdown
+   # <Project> — spec
+   Date: YYYY-MM-DD · Goal: <learning / personal use>
+
+   ## Verdict
+   One or two lines: what was searched, the closest existing thing, why build anyway.
+
+   ## Problem and solution
+   What it is for and what it does, from the user's point of view.
+
+   ## Must do
+   Numbered, each one checkable.
+
+   ## Out of scope
+
+   ## Riskiest assumption
+   The one belief that would sink it, and the step below that tests it.
+
+   ## Steps
+   About one commit each, riskiest first: <what to build> — check: <command or result>
+
+   ## Done when
+   - [ ] <a command that must pass, or a result that must be observed>
+   ```
+5. Save the Verdict section to the ideas folder as `<idea-name>.md`.
+6. Ask the owner to confirm the page, then hand off as in Phase 5.
+
+The lane has no planning-status file, intake, concept brief, reviewers, design phase or
+separate build plan. If the work turns out bigger than the conditions above (a decision
+that is costly to reverse, other people's data, more than a few days), say so and switch to
+the full process at Phase 0, with this page as the input material.
 
 ---
 
@@ -68,8 +115,9 @@ owner answers a grill round; a design round is shown or approved; a batch of rev
 returns; the owner makes any decision. "Where we are" and "Next action" are rewritten each
 time; the other sections are added to.
 
-If a context-handoff message arrives (global Rule 18) while this process is running, this is
-the file to update; there is no PROGRESS.md yet.
+If a context-handoff message arrives (global CLAUDE.md, "Hand off at 500k tokens of
+context") while this process is running, this is the file to update; there is no
+PROGRESS.md yet.
 
 ---
 
@@ -100,9 +148,9 @@ A quick, cheap filter before investing in the full process. Its job is to kill, 
 reshape weak ideas early, and to make sure a strong idea is pursued for the right reasons.
 Keep it short: aim for one page. Research only as deep as the verdict needs.
 
-Before anything else, look in the ideas folder (`C:\Users\rodea\ideas\`; from WSL
-`/mnt/c/Users/rodea/ideas/`) for an earlier verdict on this idea or a close one. If there is
-one, start from it and say what has changed since.
+Before anything else, look in the ideas folder (its path is in the global CLAUDE.md,
+Environment) for an earlier verdict on this idea or a close one. If there is one, start
+from it and say what has changed since.
 
 ### First, establish the goal
 Ask the owner (or infer from the material and confirm) what the project is for: revenue,
@@ -438,95 +486,12 @@ Skip this phase for anything without a user interface (a library, a script, a pi
 say so in one line. It comes before the spec because seeing the product changes what the
 owner asks for.
 
-Everything here is plain HTML, CSS and JavaScript that opens by double-clicking the file: no
-build step, no framework, no backend, no network requests. Use realistic sample content,
-never lorem ipsum. Pages must work at phone and desktop widths and meet WCAG 2.2 AA contrast.
-
-### Components and effects from outside sources
-The owner may point at components, blocks or effects they like, for example from 21st.dev
-or Unicorn Studio. Use them, but **recreate them in the design pages; never connect to the
-source**: no embeds, no script tags or imports from their servers, no installed packages.
-
-- Look at the real thing first: the link the owner gave, through a web fetch or a browser
-  tool, or a screenshot from the owner. If you can't see it, say so and ask for a
-  screenshot. Don't build from the name alone.
-- Rebuild it in plain HTML, CSS and JavaScript inside the design pages: the layout, the
-  motion, the interaction. Animated or WebGL effects are written by hand (CSS animation,
-  canvas or WebGL in a local script file). Match the look and behaviour; write your own
-  code. Don't paste a source's code unless its licence allows it, and say so if you do.
-- Keep the page usable without the effect: respect reduced-motion settings, and keep text
-  readable over any animated background.
-- Record each one in `docs/ui.md`: what it is, the page it is on, and the link it was
-  modelled on. The spec then decides, per component, whether the build keeps the
-  recreation or uses the original where the project's stack allows it.
-
-### Looking at the pages
-Never show the owner a page you have not looked at. Take a screenshot of every page at
-phone width (390×844) and desktop width (1440×900), read the images, and fix what is wrong
-(overflow, overlap, unreadable text, broken layout) before showing it.
-
-The owner's machines have `playwright-cli` (Windows and WSL). It refuses `file:` addresses,
-so serve the design folder on a local port while checking:
-```
-python -m http.server 8765 --bind 127.0.0.1 --directory docs/design    # background; python3 in WSL
-playwright-cli open --browser=msedge http://127.0.0.1:8765/pages/index.html
-playwright-cli resize 390 844
-playwright-cli screenshot --filename=<temp folder>/<page>-phone.png
-playwright-cli resize 1440 900
-playwright-cli screenshot --filename=<temp folder>/<page>-desktop.png
-playwright-cli goto http://127.0.0.1:8765/pages/<next page>.html
-playwright-cli close                                                    # then stop the server
-```
-- On Windows `--browser=msedge` is needed (Chrome is not installed there). In WSL, if `open`
-  fails for a missing browser, ask the owner before running `playwright-cli install-browser`.
-- Save screenshots to a temp folder, not the project. The CLI creates a `.playwright-cli/`
-  folder where it runs: add it to `.gitignore`.
-- The local server is only for checking. The pages must still open by double-click.
-- If the CLI can't be made to work, say plainly that the pages were not checked visually.
-
-### Step 1 — Directions (always)
-1. List the screens the product needs, from the brief: one line each, with what the user
-   does there. Mark the one or two that matter most.
-2. Build those one or two screens in 2–3 clearly different visual directions, each in its
-   own folder: `docs/design/options/a/`, `b/`, `c/`. Different means different layout,
-   density or tone, not the same page in three colours.
-3. Give the owner the file paths to open, with one line on what each direction is going for
-   and what it costs. Recommend one. The owner picks one, mixes them, or asks for another
-   round.
-4. Write `docs/ui.md` from the choice: colours, type scale, spacing, the components and how
-   each behaves, tone of the copy, accessibility rules. Move the rejected options to
-   `docs/archive/design-options/`.
-
-### Step 2 — Full design (only when the owner asks for it)
-Ask once, after step 1: "Do you want every page built out in HTML to adjust before the build,
-or is the direction in ui.md enough?" Do this step only on a yes.
-
-1. Build every screen from the list in `docs/design/pages/`, one HTML file per page, all
-   using one shared `docs/design/pages/design.css` that holds the colours, type and spacing
-   from ui.md as CSS variables. Add `docs/design/pages/index.html` linking every page.
-2. Where a page has states that look different (empty, filled, error, signed out), show
-   each: as sections on the page or as separate files named `<page>--<state>.html`.
-3. Links between pages work, so the owner can click through the product. Forms and buttons
-   don't need to do anything.
-4. Iterate until the owner says the design is approved. The owner may edit the files
-   directly between rounds: **read a file again before every change to it, and never
-   overwrite the owner's edits.** If a request conflicts with something the owner changed by
-   hand, ask. Change shared things (a colour, a button) in `design.css` or in every page, so
-   the pages stay consistent.
-5. Look at every page at phone and desktop width before each round is shown ("Looking at
-   the pages" above), including after small changes to shared CSS.
-6. On approval: update `docs/ui.md` to match what the pages ended up as, and add a table to
-   it listing each page file, what it is, and which screen states it shows. State there
-   that `docs/design/pages/` is the approved design.
-
-### What the design is to the build
-- The pages are the **reference for how the product looks and is laid out**. The build must
-  match them. They are not production code: whether their HTML and CSS are reused or
-  rebuilt in the project's stack is a design decision for the spec.
-- In Phase 4, every user story that has a screen names its design page, and every phase
-  file that builds UI lists the pages it implements under "Design".
-- A change to the design after approval is made in the design pages first, with the owner's
-  OK, and then in the product; never only in the product.
+For a project with a user interface, read `~/.claude/skills/before-project-start/design.md`
+now and follow it. It is kept out of this file so a project without an interface doesn't
+load it. In short: step 1 (always) builds the one or two most important screens in 2–3
+visual directions as static HTML and writes `docs/ui.md` from the owner's choice; step 2
+(only when the owner asks) builds every page in `docs/design/pages/`, which then is the
+reference the build must match.
 
 ---
 
@@ -587,8 +552,9 @@ plan is written in pieces a session can hold. The formats and rules are in
   observable results. At most 150 lines.
 - **Size each phase to fit in one build session.** If a phase can't be described in 150
   lines or won't finish in a session, it is two phases. Prefer more, smaller phases.
-- **Write out only the first two phase files now.** The rest stay as index entries and are
-  written when the build reaches them, using what the earlier phases taught.
+- **Write out only the first two phase files now.** The rest stay as index entries. During
+  the build each is written one phase ahead, then revised when its turn comes, using what
+  the earlier phases taught.
 - **Small projects** (days, one component, three phases or fewer) keep the phases as
   sections of `buildplan.md` with the same headings, and no `docs/phases/`.
 
@@ -640,6 +606,7 @@ job, so that there is one place that does it.
 | Project size | Phases | Measured cost |
 |---|---|---|
 | Phase −1 only (any size) | The worth-building filter; decides whether to continue. | `[TBD]` |
+| A few days, own use, nothing costly to reverse | The short lane only: one session, one page. | `[TBD]` |
 | Small (days, one component) | −1, 0 (light research), 1 (short), 2, 4 (spec only), 5. Skip Phase 3, or run only the skeptical architect and the ambition reviewer. | `[TBD]` |
 | Medium (weeks) | All phases; the 4 core reviewers + 1 domain reviewer, one round. | `[TBD]` |
 | Large (months, many components or high stakes) | All phases; core + 1–3 domain reviewers; readiness review of the build plan. | `[TBD]` |

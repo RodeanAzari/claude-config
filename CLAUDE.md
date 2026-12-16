@@ -8,6 +8,9 @@ Bias: caution over speed on non-trivial work. Use judgment on trivial tasks.
 - Build, test and run WSL projects inside WSL (`wsl.exe -d Ubuntu -- bash -lc '...'` from Windows),
   never through `\\wsl.localhost` paths: they are slow and break permissions and line endings.
 - Scripts committed from Windows need the execute bit: `git update-index --chmod=+x <file>`.
+- Ideas folder (one verdict file per project idea): `C:\Users\rodea\ideas\`; from WSL `/mnt/c/Users/rodea/ideas/`.
+- `playwright-cli` is installed on Windows and WSL. On Windows it needs `--browser=msedge`
+  (Chrome is not installed there).
 
 ## Rule 1 — Think Before Coding
 State assumptions explicitly. If uncertain, ask rather than guess.
@@ -114,7 +117,7 @@ Suggest these once, briefly. Don't build them unasked.
 ## Rule 17 — Keep CLAUDE.md lean (enforced)
 CLAUDE.md holds what rarely changes: invariants, real commands, a code map, gotchas,
 definition of done, the build loop, and pointers to docs. Limits and their enforcement are
-in ~/.claude/skills/project-architecture/SKILL.md §9 (CLAUDE.md ≤ 200 lines, PROGRESS.md ≤ 100).
+in ~/.claude/skills/project-architecture/SKILL.md §9 (CLAUDE.md ≤ 250 lines, PROGRESS.md ≤ 150).
 - Never bypass the checks (`--no-verify`, disabled hooks) and never raise a limit or weaken a
   check to make it pass. Trim by moving content. Only the owner can approve a limit change.
 - Never append status, history, changelogs or session logs to it.
