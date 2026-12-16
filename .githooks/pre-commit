@@ -8,9 +8,9 @@ cd "$root" || exit 1
 bash skills/project-architecture/templates/check-docs.sh || exit 1
 
 staged="$(git diff --cached --name-only)"
-# The hook's tests take about a second, so they always run.
-node --test hooks/context-handoff.test.js >/dev/null 2>&1 || {
-  echo "pre-commit: hooks/context-handoff tests fail. Run: node --test hooks/context-handoff.test.js" >&2
+# The hook's and the installer's tests take a second or two, so they always run.
+node --test hooks/context-handoff.test.js install.test.js >/dev/null 2>&1 || {
+  echo "pre-commit: tests fail. Run: node --test hooks/context-handoff.test.js install.test.js" >&2
   exit 1; }
 # The doc check's tests take a minute or two, so they run only when it or its tests change.
 if grep -qE '^skills/project-architecture/(templates/check-docs\.sh|test-check-docs\.sh)$' <<<"$staged"; then

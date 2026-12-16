@@ -5,7 +5,10 @@ Single source for my Claude Code global setup, shared by Windows and WSL.
 | Path | What |
 |---|---|
 | `CLAUDE.md` | Global rules, loaded in every session |
-| `skills/before-project-start/` | `/before-project-start`: worth-building filter, research, grilling, review, spec and build plan |
+| `settings.base.json` | Settings shared by every machine: default model, theme, per-model context window |
+| `install.js` | Applies `settings.base.json` and registers the hooks in this machine's `~/.claude/settings.json` |
+| `hooks/context-handoff.js` | Hook that tells Claude to hand off when the context passes 500k tokens |
+| `skills/before-project-start/` | `/before-project-start`: worth-building filter, research, grilling, review, spec and build plan; a short lane for projects of a few days; `design.md` is read only for projects with a user interface |
 | `skills/project-architecture/` | `/project-architecture`: project doc layout, build loop, enforced doc limits and secret scan |
 | `skills/project-architecture/templates/` | `check-docs.sh`, `pre-commit` and the Claude Code hook snippet that projects copy |
 | `skills/project-architecture/test-check-docs.sh` | Tests for `check-docs.sh`; run after any change to it |
@@ -34,26 +37,50 @@ for s in /mnt/c/Users/rodea/claude-config/skills/*/; do ln -sfn "$s" ~/.claude/s
 
 New skills added to the repo need the link step run again.
 
+## Shared settings
+
+Claude Code reads two kinds of global file. `CLAUDE.md` is the rules, in prose, and is
+shared through the links above. `~/.claude/settings.json` is the machine configuration
+(default model, hooks, permissions), and Windows and WSL each have their own copy. It can't
+be one linked file: Claude Code writes to it (for example when you run `/model` or
+`/effort`), and the hook command needs a different path on each side.
+
+So the shared part lives here in `settings.base.json`, and `install.js` puts it into the
+machine's own file:
+```
+node install.js        # run in Windows and in WSL, and again after settings.base.json changes
+```
+- For every key in `settings.base.json`, the base wins: objects merge key by key, a list
+  (such as `permissions.allow`) gains the base items it lacks, any other value is replaced.
+- Keys only the machine has are kept (effort levels, plugins, anything Claude Code wrote).
+- It registers `hooks/context-handoff.js` with that machine's path to it.
+- It prints every change it makes. Before changing anything it copies the old file to
+  `settings.json.bak`; if nothing differs it writes nothing. A settings file that is not
+  valid JSON stops it, untouched.
+
+To change a setting on every machine: edit `settings.base.json`, commit, run
+`node install.js` on each side, and start a new session. A setting changed only in
+`~/.claude/settings.json` stays on that machine, and is overwritten by the next install if
+the base holds the same key. Effort levels are left out of the base on purpose, because
+`/effort` changes them per machine. It needs `node` on the PATH.
+Tests: `node --test install.test.js`.
+
 ## This repo's own checks
 
 Once per clone: `git config core.hooksPath .githooks`. Needs gitleaks installed (Windows and
 WSL separately if you commit from both).
 
-- `.githooks/pre-commit` runs the doc check on the global `CLAUDE.md` (200 lines, no
-  history), the context-handoff tests, the doc check's own tests when it changed, and a
+- `.githooks/pre-commit` runs the doc check on the global `CLAUDE.md` (250 lines, no
+  history), the context-handoff and installer tests, the doc check's own tests when it changed, and a
   gitleaks scan of staged changes. Never bypass it with `--no-verify`.
 - `.claude/settings.json` runs the doc check after every edit Claude makes in this repo.
 
 ## Hooks
 
-`hooks/context-handoff.js` enforces global Rule 18. After each tool call and each prompt it
+`hooks/context-handoff.js` enforces the global rule "Hand off at 500k tokens of context". After each tool call and each prompt it
 reads the session's context size from the transcript; past 500k tokens it tells Claude to
 write the handoff to `docs/PROGRESS.md` and tells you to start a fresh session.
 
-Register it once in each environment (Windows and WSL have separate settings files). It
-needs `node` on the PATH and is safe to run again:
-```
-node hooks/install.js
-```
+`node install.js` registers it (see "Shared settings").
 Tests: `node --test hooks/context-handoff.test.js`. To try it in a real session, start
 Claude Code with `CLAUDE_HANDOFF_TOKENS=1` set; the message arrives after the second tool call.
