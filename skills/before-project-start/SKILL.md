@@ -65,7 +65,7 @@ fits, ask the owner. The whole lane is one session and one document.
 5. Save the Verdict section to the ideas folder as `<idea-name>.md`.
 6. Ask the owner to confirm the page, then hand off as in Phase 5.
 
-The lane has no planning-status file, intake, concept brief, reviewers, design phase or
+The lane has no planning-status file, concept brief, reviewers, design phase or
 separate build plan. If the work turns out bigger than the conditions above (a decision
 that is costly to reverse, other people's data, more than a few days), say so and switch to
 the full process at Phase 0, with this page as the input material.
@@ -100,7 +100,7 @@ One line per finished phase or round, with its result and the file it produced.
 
 ## Decisions settled
 One line each: decision — choice — reason. Mark the ones decided by default "(default)".
-Once the concept brief exists, they live in its "Key decisions" section; keep only the
+Once Phase 2 has completed the concept brief, they live in its "Key decisions" section; keep only the
 ones made since then here.
 
 ## Open questions
@@ -236,14 +236,14 @@ assumptions, effort).
 1. Read every document in the folder: specs, notes, sketches, links, existing code.
 2. **Preserve the originals.** Copy any existing spec to `docs/archive/original-<name>.md`
    before anything else. Never overwrite or delete the owner's original material.
-3. Write `docs/intake.md`:
-   - **What it claims:** the project in 3–5 lines, as the material describes it.
-   - **Already decided:** decisions the material states. Treat these as *claims to verify*,
-     not settled facts; they get grilled only where weak.
-   - **Contradictions:** places where the material disagrees with itself or with reality.
-   - **Gaps:** questions the project depends on that the material doesn't answer.
-   - **Vague terms:** words used without a precise meaning.
-   - **Unbacked claims:** numbers, performance, feasibility or market claims with no source.
+3. Start `docs/concept-brief.md` (format in Phase 2) and put what the material shows where
+   Phase 1 will work from it. There is no separate intake document.
+   - **Overview:** the project in 3–5 lines, as the material describes it.
+   - **Key decisions:** the decisions the material states, each marked "(claimed)". Treat
+     them as claims to verify, not settled facts; they get grilled only where weak.
+   - **Open questions:** contradictions (where the material disagrees with itself or with
+     reality), gaps (questions the project depends on that it doesn't answer), vague terms,
+     and unbacked claims (numbers, performance, feasibility or market claims with no source).
 
 ### Research the landscape
 Before questioning the owner, find out what already exists (use subagents for breadth).
@@ -253,8 +253,8 @@ Start from `docs/idea-filter.md`; go deeper where it was thin, don't repeat it:
 - The current state of the art or best known results in this area, if one exists.
 - Known pitfalls and failure stories from similar efforts.
 
-Add a **Landscape** section to `docs/intake.md`: the closest prior art, how this project would
-differ, and what can be reused instead of built. If something already does 90% of the job,
+Fill the brief's **Prior art and reuse** section: the closest prior art, how this project
+would differ, and what can be reused instead of built. If something already does 90% of the job,
 say so now; it is the most important finding this process can produce.
 
 ---
@@ -262,7 +262,8 @@ say so now; it is the most important finding this process can produce.
 ## Phase 1 — Grill: build a shared understanding
 
 Interview the owner until every decision the project depends on is settled. If a spec
-exists, grill only the gaps, contradictions, vague terms and weak claims from intake; don't
+exists, grill only the gaps, contradictions, vague terms and weak claims that Phase 0 listed
+under Open questions in the brief; don't
 re-ask what the material already answers well.
 
 ### Method: the design tree
@@ -366,8 +367,9 @@ result in the brief. Spike code is never promoted into the build as-is.
 
 ## Phase 2 — Concept brief
 
-Write the result of Phases 0–1 to `docs/concept-brief.md`. Don't paste it into chat; give the
-path.
+Complete `docs/concept-brief.md`, started in Phase 0, with the result of Phase 1: every
+section filled, each "(claimed)" decision confirmed or replaced, and Open questions cut down
+to what is still open. Don't paste it into chat; give the path.
 
 ```markdown
 # <Project name> — concept brief
@@ -429,22 +431,24 @@ under-ambition the owner talked themselves into, and terms that were never defin
   quote), and **finding + recommendation**. A Blocker or Major without a checkable citation is
   marked *unverified*.
 
-### Core reviewers (every project)
+### Core reviewers (every review)
 | Reviewer | Asks |
 |---|---|
 | **Skeptical architect** | Does each part need to exist on the path? Does existing work already do 90% of it? (Must search before claiming.) Is the design patching a symptom instead of the root problem? Is it lost in detail too early? Is the path more complex than the goal requires? |
-| **Design critic** | Which assumptions about performance, data, tools or external systems are unbacked? Where are the single points of failure, scaling limits, cost ceilings, security or safety gaps? What failure modes are unmitigated? |
-| **Ambition reviewer** | Is the goal undersized relative to the effort, the owner's ability, or the prior art? What would make the result clearly better than what exists? Which cheap addition or reframing would multiply its value? Is anything cut that is actually the point of the project? |
 | **Naive reader** | First, paraphrase what the document proposes in its own words; a section it can't paraphrase is a Blocker. Then flag undefined terms, assumed knowledge and hand-waving. |
 
-The skeptical architect and the ambition reviewer are meant to pull in opposite directions.
-Where they conflict, present both sides to the owner as one decision; don't average them.
+### Optional reviewers
+Add one only when its "When" is true for this project. Each costs a full read of the documents.
 
-### General optional reviewers
 | Reviewer | When | Asks |
 |---|---|---|
+| **Design critic** | The design depends on performance, scale, cost, security or outside systems | Which assumptions about performance, data, tools or external systems are unbacked? Where are the single points of failure, scaling limits, cost ceilings, security or safety gaps? What failure modes are unmitigated? |
+| **Ambition reviewer** | Large projects, or the goal looks undersized for the effort | Is the goal undersized relative to the effort, the owner's ability, or the prior art? What would make the result clearly better than what exists? Which cheap addition or reframing would multiply its value? Is anything cut that is actually the point of the project? |
 | **Inventive catalyst** | The design accepts a painful trade-off | Which trade-off is being accepted as inevitable ("speed requires giving up X")? Is there a known pattern (split it, precompute it, move it out, invert it, add an intermediary, adapt at runtime) that removes the conflict? State the new trade-off each pattern introduces. |
 | **Implementation readiness** | Reviewing the phase files (Phase 4) | Could someone start building each step without making design decisions themselves? Flag every step that leaves a choice (structure, interface, error handling, test) to the implementer. |
+
+The skeptical architect and the ambition reviewer pull in opposite directions. When both
+run and they conflict, present both sides to the owner as one decision; don't average them.
 
 ### Domain reviewers: design them for this project
 The core reviewers are generic. Most projects fail on risks specific to their domain, so
@@ -531,6 +535,10 @@ results to validate against.
 Accepted risks and trade-offs from the review, each with its mitigation or the signal that
 would show it materializing.
 
+## Stop / pivot criteria
+Results that would change the approach or end the project. (The build plan says after
+which phases they are checked.)
+
 ## Out of scope
 ## Further notes
 ```
@@ -573,7 +581,7 @@ Write a decision record only when all three are true:
 Use the "Alternatives weighed" section of the brief as the source.
 
 ### Archive the working documents
-Once spec.md exists, move `docs/idea-filter.md`, `docs/intake.md`, `docs/concept-brief.md`
+Once spec.md exists, move `docs/idea-filter.md`, `docs/concept-brief.md`
 and `docs/review/` to `docs/archive/`. Leave `docs/planning-status.md` in place until
 Phase 5, and update its "Files so far" with the new paths.
 
@@ -607,9 +615,9 @@ job, so that there is one place that does it.
 |---|---|---|
 | Phase −1 only (any size) | The worth-building filter; decides whether to continue. | `[TBD]` |
 | A few days, own use, nothing costly to reverse | The short lane only: one session, one page. | `[TBD]` |
-| Small (days, one component) | −1, 0 (light research), 1 (short), 2, 4 (spec only), 5. Skip Phase 3, or run only the skeptical architect and the ambition reviewer. | `[TBD]` |
-| Medium (weeks) | All phases; the 4 core reviewers + 1 domain reviewer, one round. | `[TBD]` |
-| Large (months, many components or high stakes) | All phases; core + 1–3 domain reviewers; readiness review of the build plan. | `[TBD]` |
+| Small (days, one component) | −1, 0 (light research), 1 (short), 2, 4 (spec only), 5. Skip Phase 3, or run only the two core reviewers. | `[TBD]` |
+| Medium (weeks) | All phases; the two core reviewers + 1 domain reviewer, one round; an optional reviewer only where its "When" applies. | `[TBD]` |
+| Large (months, many components or high stakes) | All phases; core, design critic and ambition reviewers + 1–3 domain reviewers; readiness review of the build plan. | `[TBD]` |
 
 Phase 3b applies at every size when there is a user interface: step 1 always, step 2 (every
 page in HTML) only when the owner asks, and it is the most expensive part of this process.

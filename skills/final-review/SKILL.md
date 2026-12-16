@@ -139,20 +139,12 @@ attack it (anonymous internet users, other customers, malicious insiders, automa
 the entry points from the inventory. Focus the review where value and exposure meet.
 
 ### 3.2 Code review against OWASP Top 10:2025
-Walk each category against the actual code and configuration:
-
-| # | Category | Check |
-|---|---|---|
-| A01 | Broken Access Control (includes SSRF) | Deny by default; authorization enforced server-side on every route; users can't reach other users' or tenants' data by changing an ID; server-side URL fetches can't be pointed at internal addresses. |
-| A02 | Security Misconfiguration | Debug off; default accounts and sample data removed; security headers, CORS, cookie flags (Secure, HttpOnly, SameSite) set; storage buckets and files not public by accident. |
-| A03 | Software Supply Chain Failures | Versions locked; dependencies audited (Phase 1); CI and build pipeline can't be hijacked (pinned actions, no untrusted input in workflow scripts). |
-| A04 | Cryptographic Failures | TLS everywhere; passwords hashed with Argon2 or bcrypt; no home-made crypto, ECB mode, missing IVs, or disabled certificate checks. |
-| A05 | Injection | Parameterized queries; no user input reaching shell commands, `eval`, templates, or HTML without escaping. |
-| A06 | Insecure Design | Rate limits on login, signup, password reset and expensive operations; business-logic abuse (negative quantities, skipped steps, replayed requests). |
-| A07 | Authentication Failures | Session handling, logout, password reset flow, MFA where it matters, protection against credential stuffing. |
-| A08 | Software or Data Integrity Failures | No unsafe deserialization of untrusted data; scripts from CDNs use integrity hashes; updates and uploads are verified. |
-| A09 | Security Logging and Alerting Failures | Security events (logins, permission failures, admin actions) are logged and someone is alerted; logs contain no passwords, tokens or unnecessary personal data. |
-| A10 | Mishandling of Exceptional Conditions | Errors fail closed; users never see stack traces or internals; error paths can't be used to bypass checks. |
+Walk every category of the 2025 list against the actual code and configuration:
+A01 Broken Access Control (includes SSRF) · A02 Security Misconfiguration · A03 Software
+Supply Chain Failures · A04 Cryptographic Failures · A05 Injection · A06 Insecure Design ·
+A07 Authentication Failures · A08 Software or Data Integrity Failures · A09 Security Logging
+and Alerting Failures · A10 Mishandling of Exceptional Conditions.
+For each category, record what was checked and where, or N/A with the reason.
 
 For authentication, sessions and access control in depth, use OWASP ASVS 5.0 (Level 2 for most
 products handling personal data) as the checklist.
@@ -166,13 +158,11 @@ approval); unbounded consumption (per-user rate and cost caps, timeouts); misinf
 definitions can be extracted, so nothing secret lives there.
 
 ### 3.4 Dangerous-pattern sweep
-Search the codebase for constructs that are often exploitable, then trace each hit:
-`eval` / `new Function`; shell execution with user input (`os.system`, `subprocess` with
-`shell=True`, `child_process.exec`); unsafe deserialization (`pickle`, `marshal`, `shelve`,
-unsafe YAML loads, unsafe `torch.load`, unsafe XML parsing); raw HTML insertion (`innerHTML`,
-`outerHTML`, `insertAdjacentHTML`, `document.write`, `dangerouslySetInnerHTML`); TLS
-verification disabled; weak cipher modes; external scripts without integrity hashes; CI
-workflows that interpolate untrusted input into commands.
+Search the codebase for the constructs that are often exploitable in this stack: dynamic
+code execution, shell commands built from input, unsafe deserialization, raw HTML
+insertion, disabled TLS verification, external scripts without integrity hashes, and CI
+workflows that interpolate untrusted input. A hit is a candidate, not a finding: trace each
+one through the triage in 3.6.
 
 ### 3.5 Insecure defaults
 Look for settings that are only safe if someone remembers to change them:
@@ -236,10 +226,9 @@ Skip for products with no user interface (mark N/A).
   page and list each difference.
 - **Content and copy:** no placeholder or lorem ipsum, no typos, no developer jargon in user
   text, error messages say what happened and what to do, tone consistent; legal pages present.
-- **Accessibility (WCAG 2.2 AA):** full keyboard use with visible focus; screen-reader labels
-  on controls and images; colour contrast; text resizes to 200% without breaking; touch
-  targets large enough; motion respects reduced-motion settings; forms have labels and clear
-  errors.
+- **Accessibility (WCAG 2.2 AA):** test it, don't read for it: go through every flow with
+  the keyboard only, run a screen reader over the key screens, measure colour contrast, zoom
+  text to 200%, and turn on reduced motion.
 - **Evidence:** capture screenshots of each key screen at each size into
   `docs/review/screens/`. A fresh reviewer (Phase 9) looks at these without the code.
 
