@@ -100,7 +100,9 @@ test('existing file: machine keys kept, old file backed up, second run changes n
   const s = JSON.parse(read(dir));
   assert.strictEqual(s.theme, 'dark');
   assert.strictEqual(s.onlyOnThisMachine, 'kept');
-  assert.deepStrictEqual(s.permissions, { allow: ['Bash(ls:*)'] });
+  // The machine's own allow list survives next to the deny rules the base brings.
+  assert.deepStrictEqual(s.permissions.allow, ['Bash(ls:*)']);
+  assert.deepStrictEqual(s.permissions.deny, BASE.permissions.deny);
   assert.strictEqual(read(dir, 'settings.json.bak'), before);
 
   const afterFirst = read(dir);

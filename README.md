@@ -5,7 +5,7 @@ Single source for my Claude Code global setup, shared by Windows and WSL.
 | Path | What |
 |---|---|
 | `CLAUDE.md` | Global rules, loaded in every session |
-| `settings.base.json` | Settings shared by every machine: default model, effort level, theme, per-model context window |
+| `settings.base.json` | Settings shared by every machine: default model, effort level, theme, per-model context window, deny rules |
 | `install.js` | Applies `settings.base.json` and registers the hooks in this machine's `~/.claude/settings.json` |
 | `hooks/context-handoff.js` | Hook that tells Claude to hand off when the context passes 500k tokens |
 | `skills/before-project-start/` | `/before-project-start`: worth-building filter, research, grilling, review, spec and build plan; a short lane for projects of a few days; `design.md` is read only for projects with a user interface |
@@ -67,6 +67,23 @@ needs `node` on the PATH.
 Tests: `node --test install.test.js`.
 
 ## This repo's own checks
+## Deny rules
+
+`permissions.deny` in `settings.base.json` blocks, in every project and every permission
+mode, what cannot be taken back: reading `.env`, `.env.local`, `~/.ssh` and `~/.aws`;
+`git reset --hard` (any git command with `--hard`), `git clean`, `git checkout -- <path>`,
+`git stash drop` and `clear`; force pushes; and commits or pushes that skip the hooks
+(`--no-verify`, `-n`). Each git rule is there twice, for the Bash and the PowerShell tool.
+
+- A deny rule blocks the command even when you ask Claude for it. Run it yourself: type
+  `! <command>` in the prompt.
+- The rules match the command text, so they stop accidents, not a determined bypass
+  (`git -C . push --force`, a script). A commit message that contains `--no-verify` is
+  blocked too.
+- The installer only adds rules. To remove one, delete it here and from each machine's
+  `~/.claude/settings.json`.
+- Check them with `/permissions` in a new session.
+
 
 Once per clone: `git config core.hooksPath .githooks`. Needs gitleaks installed (Windows and
 WSL separately if you commit from both).

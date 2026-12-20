@@ -13,5 +13,39 @@
     "claude-fable-5": { "effortLevel": "medium", "autoCompactWindow": 1000000 },
     "claude-opus-4-8": { "effortLevel": "medium", "autoCompactWindow": 1000000 },
     "claude-opus-4-7": { "effortLevel": "medium", "autoCompactWindow": 1000000 }
+  },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n*)",
+      "Bash(git push *--no-verify*)",
+
+      "PowerShell(git * --hard*)",
+      "PowerShell(git clean *)",
+      "PowerShell(git checkout -- *)",
+      "PowerShell(git stash drop*)",
+      "PowerShell(git stash clear*)",
+      "PowerShell(git push *--force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git commit *--no-verify*)",
+      "PowerShell(git commit -n*)",
+      "PowerShell(git commit * -n*)",
+      "PowerShell(git push *--no-verify*)"
+    ]
   }
 }
