@@ -87,7 +87,8 @@ ordering requirements. Add one every time a session loses time to something; rem
 it when it stops being true (build loop, end of each phase).
 
 ## Definition of done
-Which checks must pass, what must be updated (PROGRESS.md, decision record, README).
+Which checks must pass (`scripts/check.sh` runs them; the Stop hook enforces it), what
+must be updated (PROGRESS.md, decision record, README).
 
 ## How we work (build loop)
 **Session start**
@@ -243,7 +244,9 @@ and the ones it relies on but must not change.
 
 ## Steps
 Each step is about one commit and can be checked on its own.
-1. <what to build> — check: <command or observable result>
+1. Write the acceptance tests for this phase in tests/acceptance/ — check: they run, and
+   fail only because the feature does not exist yet. Owner reviews them before step 2.
+2. <what to build> — check: <command or observable result>
 
 ## Done when
 - [ ] <a command that must pass, or a result that must be observed>
@@ -262,6 +265,13 @@ Rules:
   well". A phase that implements design pages has a done-when item per page: the built
   screen and its design page screenshotted at phone and desktop width (recipe in CLAUDE.md
   Commands), the images compared, and any difference listed for the owner.
+- **Acceptance tests come first and stay fixed.** A phase that changes behaviour starts by
+  writing tests in `tests/acceptance/` that check its done-when results the way a user
+  would see them (the real flow, not internals), aimed at what could look fine and still
+  be wrong. They are committed before the code, and `scripts/check.sh` runs them. After
+  that an edit to that folder needs the owner's approval: the template `settings.json`
+  makes Claude Code ask before each one (§9), so a failing test gets the code fixed, not
+  the test. A phase with nothing to test this way (docs, setup) drops the step and says so.
 - **Detail only the current phase and the next one.** Later phases stay as a few lines in
   the index. Each is written out one phase ahead and revised when it becomes current, with
   what the earlier phases taught (build loop step 10). A fully detailed phase 9 written
@@ -380,8 +390,9 @@ a tool of a day or two, offer instead to write a one-page spec with them now.
 
 ## 9. Enforcement (mandatory)
 
-Every "keep it lean" rule written only as prose has eventually been broken. Leanness and
-secret safety are therefore enforced by code, in every project, from the first commit.
+Every "keep it lean" rule written only as prose has eventually been broken. Leanness,
+secret safety and passing checks are therefore enforced by code, in every project, from
+the first commit.
 
 ### Non-negotiable rules
 - **Never bypass the checks:** no `git commit --no-verify`, no disabling hooks, no skipping
@@ -413,18 +424,23 @@ backticks is not an import, as in Claude Code, so put package names such as
 `@types/node` in backticks; the check reports a path-like `@` that points at no file.
 
 ### Three layers
-1. **Claude Code hook:** runs the doc check after every file edit, so Claude sees a violation
-   immediately and fixes it in the same session.
+1. **Claude Code hooks:** one runs the doc check after every file edit, so Claude sees a
+   violation immediately and fixes it in the same session. One runs the project's own
+   checks (`scripts/check.sh`: tests, lint) when Claude tries to finish, and sends it back
+   to work while they fail.
 2. **Git pre-commit hook:** runs the doc check and a secret scan on staged changes. Nothing
    bloated or secret can be committed.
-3. **CI** (if the project has CI): repeats both, catching clones without the hook installed.
+3. **CI** (if the project has CI): repeats all of it, catching clones without the hooks
+   installed.
 
 ### Setup (once per project; part of new-project setup, §7a, and of restructuring, §10)
-1. Copy `check-docs.sh` to `scripts/check-docs.sh` and `pre-commit` to `.githooks/pre-commit`
-   from the templates folder (see "The files" below).
+1. Copy `check-docs.sh` to `scripts/check-docs.sh`, `on-stop.sh` to `scripts/on-stop.sh`
+   and `pre-commit` to `.githooks/pre-commit` from the templates folder (see "The files"
+   below).
 2. Force LF line endings for them, or they break when checked out on Windows. Add to the
    project's `.gitattributes`: `*.sh text eol=lf` and `.githooks/* text eol=lf`.
-3. Mark them executable in git: `git update-index --chmod=+x scripts/check-docs.sh .githooks/pre-commit`.
+3. Mark them executable in git:
+   `git update-index --chmod=+x scripts/check-docs.sh scripts/on-stop.sh .githooks/pre-commit`.
 4. Point git at the hooks: `git config core.hooksPath .githooks`. This is per clone, so list
    it under "setup" in CLAUDE.md Commands.
 5. Install gitleaks on every machine that commits (Windows and WSL separately):
@@ -438,6 +454,10 @@ backticks is not an import, as in Claude Code, so put package names such as
    commit reject it; then remove the line. If the Claude hook says nothing, it is not
    running; see "The Claude Code hook" below. Record that in CLAUDE.md Gotchas if it took
    a fix.
+9. As soon as the project has a test or lint command, write `scripts/check.sh` (see "The
+   Stop hook" below) and prove the Stop hook the same way, in every environment: break a
+   test, ask Claude for a small change, and confirm it is sent back with the failure
+   instead of finishing; then undo the break.
 
 For an existing project whose docs are already over the limits, restructure first (§10),
 then install the hooks, so they start from a passing state.
@@ -468,8 +488,9 @@ refuses to run while it is set. In such a project, replace setup steps 1–4 wit
    Then check that `.git/hooks/pre-commit` exists: a config file with no installed hook
    checks nothing.
 
-Steps 5–8 are unchanged. The proof in step 8 is the same: a test commit with an over-limit
-CLAUDE.md must be rejected.
+`on-stop.sh` is still copied to `scripts/on-stop.sh` (LF, execute bit). Steps 5–9 are
+unchanged. The proof in step 8 is the same: a test commit with an over-limit CLAUDE.md
+must be rejected.
 
 ### The files
 The check, the git hook and the settings snippet are real files in
@@ -479,11 +500,13 @@ The check, the git hook and the settings snippet are real files in
 |---|---|---|
 | `check-docs.sh` | `scripts/check-docs.sh` | Checks the limits above. Exits 2 on any violation. |
 | `pre-commit` | `.githooks/pre-commit` | Runs the doc check, then gitleaks on staged changes. Blocks the commit if gitleaks is not installed. |
-| `settings.json` | merged into `.claude/settings.json` | Claude Code hook: runs the doc check after every file edit. |
+| `on-stop.sh` | `scripts/on-stop.sh` | Stop hook: runs `scripts/check.sh` when Claude tries to finish. Exits 2 while it fails. |
+| `settings.json` | merged into `.claude/settings.json` | Registers both Claude Code hooks, and makes Claude Code ask the owner before any edit under `tests/acceptance/`. |
 
 To change the check itself, change the template, run
 `bash ~/.claude/skills/project-architecture/test-check-docs.sh` until it passes, then copy
-the template into the projects again. Don't patch one project's copy.
+the template into the projects again. Don't patch one project's copy. The same goes for
+`on-stop.sh` and `test-on-stop.sh`.
 
 **Dates that are not history.** The check flags every date in CLAUDE.md. If a line needs a
 date that is not history (an API version string, a licence date), put
@@ -506,9 +529,32 @@ Bash; the script was checked out with CRLF line endings; the execute bit is miss
 step 8 is the only thing that catches this, so run it in every environment that edits the
 project.
 
+**The Stop hook.** `scripts/check.sh` is the project's own file, not a template: it runs
+the checks in the definition of done (fast tests including `tests/acceptance/`, lint,
+typecheck), prints what failed, and exits non-zero on any failure. Keep it under about two
+minutes and able to run from a fresh clone; slower checks belong in CI. `on-stop.sh` runs
+it each time Claude tries to end a turn:
+- It fails: Claude gets the last 100 lines of output and keeps working. After the third
+  failure in a row Claude is allowed to stop and the owner sees a warning that the work
+  is not verified, so a check that cannot pass does not hold the session forever.
+- Nothing changed since Claude was last allowed to stop (tracked and untracked files, not
+  ignored ones): the check is not run again, so a turn that only answers a question costs
+  nothing. Build output that changes on every run must be gitignored.
+- There is no `scripts/check.sh` yet: it does nothing.
+- The check takes longer than 300 seconds: it counts as a failure (`ON_STOP_TIMEOUT` to
+  change it).
+The hook's state is in `.git/claude-on-stop/`. Failing code can still get past it (three
+tries, or a check that tests too little), so CI and the phase-end review still apply.
+
+**The acceptance-test rule.** `Edit(/tests/acceptance/**)` under `permissions.ask` makes
+Claude Code prompt the owner for every edit there, in auto mode too. Approve the
+edits that write a phase's tests (phase step 1); question any later one. It covers Claude's
+file tools; a shell command can still change those files, so review the diff of that
+folder at phase end. An unattended session waits at that prompt.
+
 ### CI (if the project has CI)
-Run `bash scripts/check-docs.sh` and a full `gitleaks git --redact -v` on every push. A
-failure blocks merging.
+Run `bash scripts/check-docs.sh`, `bash scripts/check.sh` and a full
+`gitleaks git --redact -v` on every push. A failure blocks merging.
 
 ## 10. Restructuring an existing project
 

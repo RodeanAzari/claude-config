@@ -10,8 +10,9 @@ Single source for my Claude Code global setup, shared by Windows and WSL.
 | `hooks/context-handoff.js` | Hook that tells Claude to hand off when the context passes 500k tokens |
 | `skills/before-project-start/` | `/before-project-start`: worth-building filter, research, grilling, review, spec and build plan; a short lane for projects of a few days; `design.md` is read only for projects with a user interface |
 | `skills/project-architecture/` | `/project-architecture`: project doc layout, build loop, enforced doc limits and secret scan |
-| `skills/project-architecture/templates/` | `check-docs.sh`, `pre-commit` and the Claude Code hook snippet that projects copy |
+| `skills/project-architecture/templates/` | `check-docs.sh`, `on-stop.sh`, `pre-commit` and the Claude Code settings snippet that projects copy |
 | `skills/project-architecture/test-check-docs.sh` | Tests for `check-docs.sh`; run after any change to it |
+| `skills/project-architecture/test-on-stop.sh` | Tests for `on-stop.sh`; run after any change to it |
 | `skills/final-review/` | `/final-review`: pre-launch stress test, report; `after-launch.md` is read at launch |
 
 Edit files here, commit, push. Both environments read them through links.
@@ -66,7 +67,6 @@ change made with `/model` or `/effort` lasts on that machine until the next inst
 needs `node` on the PATH.
 Tests: `node --test install.test.js`.
 
-## This repo's own checks
 ## Deny rules
 
 `permissions.deny` in `settings.base.json` blocks, in every project and every permission
@@ -84,13 +84,14 @@ mode, what cannot be taken back: reading `.env`, `.env.local`, `~/.ssh` and `~/.
   `~/.claude/settings.json`.
 - Check them with `/permissions` in a new session.
 
+## This repo's own checks
 
 Once per clone: `git config core.hooksPath .githooks`. Needs gitleaks installed (Windows and
 WSL separately if you commit from both).
 
 - `.githooks/pre-commit` runs the doc check on the global `CLAUDE.md` (250 lines, no
-  history), the context-handoff and installer tests, the doc check's own tests when it changed, and a
-  gitleaks scan of staged changes. Never bypass it with `--no-verify`.
+  history), the context-handoff and installer tests, the doc check's and the Stop hook's own
+  tests when they changed, and a gitleaks scan of staged changes. Never bypass it with `--no-verify`.
 - `.claude/settings.json` runs the doc check after every edit Claude makes in this repo.
 
 ## Hooks

@@ -17,6 +17,11 @@ if grep -qE '^skills/project-architecture/(templates/check-docs\.sh|test-check-d
   echo "pre-commit: check-docs.sh changed, running its tests (a minute or two)..." >&2
   bash skills/project-architecture/test-check-docs.sh >&2 || exit 1
 fi
+# The same for the Stop hook's tests (under a minute).
+if grep -qE '^skills/project-architecture/(templates/on-stop\.sh|test-on-stop\.sh)$' <<<"$staged"; then
+  echo "pre-commit: on-stop.sh changed, running its tests (under a minute)..." >&2
+  bash skills/project-architecture/test-on-stop.sh >&2 || exit 1
+fi
 
 if ! command -v gitleaks >/dev/null 2>&1; then
   echo "pre-commit: gitleaks is not installed, so the secret scan cannot run." >&2
