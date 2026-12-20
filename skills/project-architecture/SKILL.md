@@ -83,7 +83,8 @@ Include required env vars, slow-test markers, how long the slow ones take.
 
 ## Gotchas / known failure modes
 Traps that have cost time before: tool quirks, flaky tests, environment issues,
-ordering requirements. Add one every time a session loses time to something.
+ordering requirements. Add one every time a session loses time to something; remove
+it when it stops being true (build loop, end of each phase).
 
 ## Definition of done
 Which checks must pass, what must be updated (PROGRESS.md, decision record, README).
@@ -115,7 +116,8 @@ Which checks must pass, what must be updated (PROGRESS.md, decision record, READ
 8. Drift check: does the code still match docs/spec.md and docs/architecture.md? Update the
    doc, or flag the difference to the owner. Never leave them silently out of sync.
 9. Mark the phase done in docs/buildplan.md with a one-line result. Move its file to
-   docs/archive/phases/.
+   docs/archive/phases/. Go through Gotchas and remove each one that no longer applies:
+   the tool was fixed, a check now enforces it, or it has not come up since.
 10. Check the stop/pivot criteria if the build plan marks this phase for it. Then revise
     the next phase's file with what this phase taught, and get the owner's OK on it before
     building. Write the file for the phase after that from its entry in buildplan.md and
