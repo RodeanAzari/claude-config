@@ -5,9 +5,9 @@ Single source for my Claude Code global setup, shared by Windows and WSL.
 | Path | What |
 |---|---|
 | `CLAUDE.md` | Global rules, loaded in every session |
-| `settings.base.json` | Settings shared by every machine: default model and its effort level, theme, deny rules |
+| `settings.base.json` | Settings shared by every machine: default model and its effort level, theme, when the context is compacted, deny rules |
 | `install.js` | Applies `settings.base.json` and registers the hooks in this machine's `~/.claude/settings.json` |
-| `hooks/context-handoff.js` | Hook that tells Claude to hand off when the context passes 500k tokens |
+| `hooks/context-handoff.js` | Hook that tells Claude to hand off when the context passes 300k tokens |
 | `skills/before-project-start/` | `/before-project-start`: worth-building filter, research, grilling, review, spec and build plan; a short lane for projects of a few days; `design.md` is read only for projects with a user interface |
 | `skills/project-architecture/` | `/project-architecture`: project doc layout, build loop, enforced doc limits and secret scan |
 | `skills/project-architecture/templates/` | `check-docs.sh`, `on-stop.sh`, `pre-commit` and the Claude Code settings snippet that projects copy |
@@ -71,6 +71,13 @@ needs `node` on the PATH.
   (`claude update`).
 - Effort is set per model in `modelSettings`. A top-level `effortLevel` in this file does
   nothing: Claude Code ignores it in user settings for Opus 5.5 and every newer model.
+- The handoff comes at 300k tokens and compaction at about 500k, so Claude writes the
+  handoff before anything is summarized. Claude Code compacts about 33k tokens below
+  `autoCompactWindow`, hence 533000. `idleCompaction` is off because it would compact any
+  session over 200k that is left alone for about an hour, whatever the window is.
+- `/autocompact` saves a window for the current model, which wins over the shared one, and
+  the installer doesn't remove it. To return to the shared window, delete that model's
+  `autoCompactWindow` from `~/.claude/settings.json`.
 - The installer never removes a key. After deleting one here, delete it from each machine's
   `~/.claude/settings.json` too.
 
@@ -105,8 +112,8 @@ WSL separately if you commit from both).
 
 ## Hooks
 
-`hooks/context-handoff.js` enforces the global rule "Hand off at 500k tokens of context". After each tool call and each prompt it
-reads the session's context size from the transcript; past 500k tokens it tells Claude to
+`hooks/context-handoff.js` enforces the global rule "Hand off at 300k tokens of context". After each tool call and each prompt it
+reads the session's context size from the transcript; past 300k tokens it tells Claude to
 write the handoff to `docs/PROGRESS.md` and tells you to start a fresh session.
 
 `node install.js` registers it (see "Shared settings").

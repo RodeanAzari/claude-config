@@ -1,5 +1,5 @@
 // Tests for context-handoff.js. Run: node --test context-handoff.test.js
-// Expected behaviour comes from the global CLAUDE.md rule "Hand off at 500k tokens of
+// Expected behaviour comes from the global CLAUDE.md rule "Hand off at 300k tokens of
 // context" and the transcript format Claude Code
 // writes (one JSON object per line; assistant entries carry message.usage).
 const test = require('node:test');
@@ -37,24 +37,24 @@ function setup(lines) {
 }
 
 test('under the limit: says nothing', () => {
-  const { run } = setup([assistant(usage(10, 1000, 498000, 989))]); // 499,999
+  const { run } = setup([assistant(usage(10, 1000, 298000, 989))]); // 299,999
   assert.strictEqual(run('PostToolUse'), '');
   assert.strictEqual(run('UserPromptSubmit'), '');
 });
 
 test('at the limit: tells Claude to hand off and shows the user a message', () => {
-  const { run } = setup([assistant(usage(10, 1000, 498000, 990))]); // 500,000
+  const { run } = setup([assistant(usage(10, 1000, 298000, 990))]); // 300,000
   const out = JSON.parse(run('PostToolUse'));
   assert.strictEqual(out.hookSpecificOutput.hookEventName, 'PostToolUse');
   assert.match(out.hookSpecificOutput.additionalContext, /PROGRESS\.md/);
   assert.match(out.hookSpecificOutput.additionalContext, /fresh session/);
-  assert.match(out.hookSpecificOutput.additionalContext, /500k tokens/);
-  assert.match(out.systemMessage, /500k/);
+  assert.match(out.hookSpecificOutput.additionalContext, /300k tokens/);
+  assert.match(out.systemMessage, /300k/);
 });
 
 test('counts input, cache write, cache read and output together', () => {
   // Each part alone is under the limit; only the sum reaches it.
-  const { run } = setup([assistant(usage(125000, 125000, 125000, 125000))]);
+  const { run } = setup([assistant(usage(75000, 75000, 75000, 75000))]);
   assert.notStrictEqual(run('PostToolUse'), '');
 });
 
@@ -114,6 +114,17 @@ test('the limit can be changed with CLAUDE_HANDOFF_TOKENS', () => {
   const { run } = setup([assistant(usage(0, 0, 1500, 0))]);
   assert.strictEqual(run('PostToolUse'), '');
   assert.notStrictEqual(run('PostToolUse', {}, { CLAUDE_HANDOFF_TOKENS: '1000' }), '');
+});
+
+// If Claude Code compacts first, the conversation is summarized before Claude has written the
+// handoff. Compaction runs about 33k tokens below autoCompactWindow; idle compaction would run
+// at 200k, whatever the window is.
+test('the shared settings leave room for the handoff before compaction', () => {
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'settings.base.json'), 'utf8'));
+  const compactsAt = base.autoCompactWindow - 33000;
+  const { run } = setup([assistant(usage(0, 0, compactsAt - 100000, 0))]);
+  assert.notStrictEqual(run('PostToolUse'), '', 'the handoff must come at least 100k before compaction');
+  assert.strictEqual(base.idleCompaction, false);
 });
 
 test('finds the reply when a huge tool result follows it', () => {

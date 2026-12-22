@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// context-handoff.js — Claude Code hook for the global CLAUDE.md rule "Hand off at 500k
+// context-handoff.js — Claude Code hook for the global CLAUDE.md rule "Hand off at 300k
 // tokens of context".
 // Reads the session's real context size from its transcript. Once it passes the limit,
 // tells Claude to write the handoff and tells the user to start a fresh session.
@@ -10,7 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const LIMIT = Number(process.env.CLAUDE_HANDOFF_TOKENS) || 500000;
+const LIMIT = Number(process.env.CLAUDE_HANDOFF_TOKENS) || 300000;
 const REPEAT_EVERY = 50000; // during tool use, remind again after this much more context
 const TAIL_BYTES = 4 * 1024 * 1024;
 const STATE_DIR = process.env.CLAUDE_HANDOFF_STATE_DIR || path.join(os.tmpdir(), 'claude-context-handoff');
@@ -74,7 +74,7 @@ function main() {
     hookSpecificOutput: {
       hookEventName: event,
       additionalContext:
-        `Context handoff (global CLAUDE.md, "Hand off at 500k tokens of context"): this session's context is about ${k}k tokens, over the ${limitK}k limit. ` +
+        `Context handoff (global CLAUDE.md, "Hand off at 300k tokens of context"): this session's context is about ${k}k tokens, over the ${limitK}k limit. ` +
         'Stop at the next safe point (nothing half-edited, checks run on what changed). ' +
         "Rewrite the project's docs/PROGRESS.md with the current position and the next step " +
         '(during planning, before PROGRESS.md exists, update docs/planning-status.md instead); ' +

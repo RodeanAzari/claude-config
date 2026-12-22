@@ -115,7 +115,7 @@ owner answers a grill round; a design round is shown or approved; a batch of rev
 returns; the owner makes any decision. "Where we are" and "Next action" are rewritten each
 time; the other sections are added to.
 
-If a context-handoff message arrives (global CLAUDE.md, "Hand off at 500k tokens of
+If a context-handoff message arrives (global CLAUDE.md, "Hand off at 300k tokens of
 context") while this process is running, this is the file to update; there is no
 PROGRESS.md yet.
 

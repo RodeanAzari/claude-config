@@ -125,8 +125,8 @@ in ~/.claude/skills/project-architecture/SKILL.md §9 (CLAUDE.md ≤ 250 lines, 
   specs and build plans in docs/.
 - When a command, path or claim in CLAUDE.md turns out to be wrong, fix it or flag it.
 
-## Rule 18 — Hand off at 500k tokens of context
-When the session's context reaches about 500k tokens, stop at the next safe point
+## Rule 18 — Hand off at 300k tokens of context
+When the session's context reaches about 300k tokens, stop at the next safe point
 (nothing half-edited, checks run on what changed).
 Rewrite the project's docs/PROGRESS.md with the current position and the next step
 (during planning, before it exists, update docs/planning-status.md instead).
