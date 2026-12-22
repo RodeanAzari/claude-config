@@ -5,8 +5,10 @@ Bias: caution over speed on non-trivial work. Use judgment on trivial tasks.
 
 ## Environment
 - Windows 11 + WSL2 (Ubuntu). Windows projects live in `C:\Users\rodea\...`; WSL projects in `/home/rodea/...`.
-- Build, test and run WSL projects inside WSL (`wsl.exe -d Ubuntu -- bash -lc '...'` from Windows),
-  never through `\\wsl.localhost` paths: they are slow and break permissions and line endings.
+- Build, test and run WSL projects inside WSL, never through `\\wsl.localhost` paths: they are
+  slow and break permissions and line endings. From Windows, use the Bash tool:
+  `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu -e bash -lc '...'`. Not `--` instead of `-e`: that
+  empties every `$variable`. In PowerShell, leave out the prefix and write `"` as `\"`.
 - Scripts committed from Windows need the execute bit: `git update-index --chmod=+x <file>`.
 - Ideas folder (one verdict file per project idea): `C:\Users\rodea\ideas\`; from WSL `/mnt/c/Users/rodea/ideas/`.
 - `playwright-cli` is installed on Windows and WSL. On Windows it needs `--browser=msedge`
