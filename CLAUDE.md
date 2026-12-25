@@ -112,6 +112,11 @@ Suggest these once, briefly. Don't build them unasked.
 ## Rule 16 — Spend tokens deliberately
 - Read targeted ranges (offset/limit, grep) rather than whole large files or data dumps.
 - Do small lookups yourself; use subagents only for parallel or wide-ranging work.
+- Subagent reports are claims, not facts: check the cited file, line or test output
+  before acting on one or repeating it to me.
+- Use a cheaper model (Sonnet) for subagents that only search or collect; keep the session's
+  model for judgment, review and writing code.
+- Parallel subagents never edit the same files. Give each its own files or a worktree.
 - Before work likely to take more than ~30 tool calls, several subagents, or long
   batch jobs, say so and estimate the scope first.
 - Never paste large logs or outputs into a reply; summarize and give the file path.
