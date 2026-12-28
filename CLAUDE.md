@@ -142,6 +142,16 @@ Then tell me to start a fresh session, and don't begin new work in this one.
 A hook (`claude-config/hooks/context-handoff.js`) measures the context and sends a
 "Context handoff" message when the limit is passed. Act on it when it arrives; don't guess before.
 
+## Rule 19 — Leave no debris
+- Before reporting done, remove what this session created and no longer needs: scratch files,
+  test-run output, temp branches, background processes. Say what you kept and why.
+- Scratch goes in the session scratchpad, never the project. Results worth keeping move into
+  the project's documented place; generated output is gitignored.
+- Remove a worktree once its branch is merged or abandoned: check for uncommitted and unpushed
+  work first, then `git worktree remove` (never `--force`) and `git worktree prune`.
+- Things this session didn't create: list them with size and age, and ask before deleting.
+- At the end of each phase, list leftover worktrees, merged branches and large scratch folders.
+
 ## Project lifecycle skills
 Invoke with the slash command, or read the file when the situation applies:
 - `/before-project-start` (~/.claude/skills/before-project-start/SKILL.md): new idea, new spec,
