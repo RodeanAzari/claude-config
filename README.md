@@ -5,9 +5,10 @@ Single source for my Claude Code global setup, shared by Windows and WSL.
 | Path | What |
 |---|---|
 | `CLAUDE.md` | Global rules, loaded in every session |
-| `settings.base.json` | Settings shared by every machine: default model and its effort level, theme, when the context is compacted, deny rules |
+| `settings.base.json` | Settings shared by every machine: default model and its effort level, theme, when the context is compacted, deny and ask rules |
 | `install.js` | Applies `settings.base.json` and registers the hooks in this machine's `~/.claude/settings.json` |
 | `hooks/context-handoff.js` | Hook that tells Claude to hand off when the context passes 750k tokens |
+| `agents/` | User-level subagents; `build-reviewer` is the Opus 5.5 reviewer for Rule 21 |
 | `skills/before-project-start/` | `/before-project-start`: worth-building filter, research, grilling, review, spec and build plan; a short lane for projects of a few days; `design.md` is read only for projects with a user interface |
 | `skills/project-architecture/` | `/project-architecture`: project doc layout, build loop, enforced doc limits and secret scan |
 | `skills/project-architecture/templates/` | `check-docs.sh`, `on-stop.sh`, `pre-commit` and the Claude Code settings snippet that projects copy |

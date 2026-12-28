@@ -10,6 +10,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const HOOK = path.join(__dirname, 'context-handoff.js');
+const made = [];
+test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
 
 function assistant(usage, extra = {}) {
   return JSON.stringify({ type: 'assistant', isSidechain: false, message: { role: 'assistant', usage }, ...extra });
@@ -21,6 +23,7 @@ const usage = (input, cacheWrite, cacheRead, output) => ({
 // Each test gets its own folder holding the transcript and the hook's state.
 function setup(lines) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'handoff-test-'));
+  made.push(dir);
   const transcript = path.join(dir, 'session.jsonl');
   if (lines) fs.writeFileSync(transcript, lines.join('\n') + '\n');
   const run = (event, more = {}, env = {}) => {

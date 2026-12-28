@@ -115,7 +115,7 @@ Suggest these once, briefly. Don't build them unasked.
 - Subagent reports are claims, not facts: check the cited file, line or test output
   before acting on one or repeating it to me.
 - Use a cheaper model (Sonnet) for subagents that only search or collect; keep the session's
-  model for judgment, review and writing code.
+  model for judgment, review and writing code (except the Rule 21 review, run on Opus 5.5).
 - Parallel subagents never edit the same files. Give each its own files or a worktree.
 - Before work likely to take more than ~30 tool calls, several subagents, or long
   batch jobs, say so and estimate the scope first.
@@ -154,9 +154,11 @@ A hook (`claude-config/hooks/context-handoff.js`) measures the context and sends
 
 ## Rule 20 — Announce setup and workflow changes; never make them silently
 Setup and workflow means: CLAUDE.md and other instruction files, skills, hooks, settings and
-permissions, build, test, lint and CI config, git config, hooks, branches and worktrees,
-dependencies and lockfiles, folder layout, scripts, and anything outside the project folder
-(global config, shell profile, scheduled tasks).
+permissions, build, test, lint and CI config, git config, existing branches and worktrees,
+dependencies and lockfiles, folder layout, project scripts, and anything outside the project
+folder (global config, shell profile, scheduled tasks). Not covered: branches, worktrees and
+scratch this session creates for its own work (removing them is Rule 19), and code or scripts
+the task itself asks for.
 - Before changing any of these, say in plain words what will change, where and why, then wait
   for my OK. An OK covers only the change it named, not similar ones later.
 - Never delete, move, rename or overwrite a file or folder this session didn't create without

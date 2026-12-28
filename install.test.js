@@ -77,7 +77,9 @@ test('a hook registered under another path is not registered again', () => {
 function runIn(dir) {
   return spawnSync(process.execPath, [SCRIPT], { env: { ...process.env, CLAUDE_CONFIG_DIR: dir }, encoding: 'utf8' });
 }
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'install-test-'));
+const made = [];
+test.after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'install-test-')); made.push(d); return d; };
 const read = (dir, name = 'settings.json') => fs.readFileSync(path.join(dir, name), 'utf8');
 
 test('no settings file: one is created with the base and the hook', () => {
