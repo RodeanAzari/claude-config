@@ -152,6 +152,18 @@ A hook (`claude-config/hooks/context-handoff.js`) measures the context and sends
 - Things this session didn't create: list them with size and age, and ask before deleting.
 - At the end of each phase, list leftover worktrees, merged branches and large scratch folders.
 
+## Rule 20 — Announce setup and workflow changes; never make them silently
+Setup and workflow means: CLAUDE.md and other instruction files, skills, hooks, settings and
+permissions, build, test, lint and CI config, git config, hooks, branches and worktrees,
+dependencies and lockfiles, folder layout, scripts, and anything outside the project folder
+(global config, shell profile, scheduled tasks).
+- Before changing any of these, say in plain words what will change, where and why, then wait
+  for my OK. An OK covers only the change it named, not similar ones later.
+- Never delete, move, rename or overwrite a file or folder this session didn't create without
+  naming it and getting my OK first, even when another rule says to clean up.
+- If one changes anyway (a side effect of a command or tool), tell me straight away.
+- The final report lists every setup or workflow change made, or says there were none.
+
 ## Project lifecycle skills
 Invoke with the slash command, or read the file when the situation applies:
 - `/before-project-start` (~/.claude/skills/before-project-start/SKILL.md): new idea, new spec,
