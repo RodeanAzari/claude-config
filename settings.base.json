@@ -7,6 +7,17 @@
     "claude-opus-5-6": { "effortLevel": "medium" }
   },
   "permissions": {
+    "ask": [
+      "Edit(//**/CLAUDE.md)",
+      "Edit(//**/.claude/**)",
+      "Edit(//**/package.json)",
+
+      "Bash(rm *)",
+      "Bash(git worktree remove*)",
+
+      "PowerShell(Remove-Item *)",
+      "PowerShell(git worktree remove*)"
+    ],
     "deny": [
       "Read(.env)",
       "Read(.env.local)",

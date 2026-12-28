@@ -100,6 +100,20 @@ mode, what cannot be taken back: reading `.env`, `.env.local`, `~/.ssh` and `~/.
   `~/.claude/settings.json`.
 - Check them with `/permissions` in a new session.
 
+## Ask rules
+
+`permissions.ask` makes Claude Code stop and ask before setup or workflow changes, in every
+permission mode, auto included (Rule 20 in `CLAUDE.md` asks the same in prose): editing any
+`CLAUDE.md`, anything under a `.claude` folder (settings, skills, memory) or any
+`package.json`; deleting files (`rm`, `Remove-Item` and its aliases); and
+`git worktree remove`.
+
+- File rules start with `//`, so they match in every folder; a bare pattern would match only
+  under the folder the session started in. `Edit` covers `Write` too.
+- They match tool calls and command text, so they stop accidents, not every route: a Python
+  or Node script that writes or deletes files is not caught.
+- A matching ask rule prompts even when an allow rule also matches.
+
 ## This repo's own checks
 
 Once per clone: `git config core.hooksPath .githooks`. Needs gitleaks installed (Windows and
