@@ -1,7 +1,7 @@
 {
   "model": "opus",
   "theme": "dark",
-  "autoCompactWindow": 533000,
+  "autoCompactWindow": 883000,
   "idleCompaction": false,
   "modelSettings": {
     "claude-opus-5-6": { "effortLevel": "medium" }
