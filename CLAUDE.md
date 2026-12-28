@@ -164,6 +164,17 @@ dependencies and lockfiles, folder layout, scripts, and anything outside the pro
 - If one changes anyway (a side effect of a command or tool), tell me straight away.
 - The final report lists every setup or workflow change made, or says there were none.
 
+## Rule 21 — Independent review after every build session
+Applies when a session run by Opus 5.6 changed project code, config or files: its work is
+reviewed by Opus 5.5 before it counts as done.
+- At the start, note the starting commit (`git rev-parse HEAD`) and my request in my words.
+- Before the final report, run the `build-reviewer` subagent (pinned to Opus 5.5, defined in
+  `claude-config/agents/build-reviewer.md`). Give it the repo path, the starting commit, my
+  request and your claims to check, but not your own verdict.
+- Fix what it confirms, or say why not. The final report gives its verdict and every finding,
+  including ones you disagree with.
+- Never report done without it. If it can't run, say so plainly.
+
 ## Project lifecycle skills
 Invoke with the slash command, or read the file when the situation applies:
 - `/before-project-start` (~/.claude/skills/before-project-start/SKILL.md): new idea, new spec,

@@ -114,6 +114,17 @@ permission mode, auto included (Rule 20 in `CLAUDE.md` asks the same in prose): 
   or Node script that writes or deletes files is not caught.
 - A matching ask rule prompts even when an allow rule also matches.
 
+## Agents
+
+`agents/` holds user-level subagents. Link it once per machine (the installer doesn't):
+Windows `New-Item -ItemType Junction -Path $HOME\.claude\agents -Target $HOME\claude-config\agents`
+(a symlink needs admin rights; a junction doesn't), WSL
+`ln -s /mnt/c/Users/rodea/claude-config/agents ~/.claude/agents`.
+
+- `build-reviewer`: Opus 5.5 reviews a finished build session's work (Rule 21 in
+  `CLAUDE.md`). Read-only tools. A full model ID in `model:` keeps it on 5.5 when the `opus`
+  alias moves on.
+
 ## This repo's own checks
 
 Once per clone: `git config core.hooksPath .githooks`. Needs gitleaks installed (Windows and
